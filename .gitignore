@@ -1,0 +1,9 @@
+.build/
+.DS_Store
+.env*
+*.sqlite*
+connection.json
+*.app/
+*.key
+*.p12
+*.pem

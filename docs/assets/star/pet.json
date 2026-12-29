@@ -1,0 +1,7 @@
+{
+  "name": "派大星",
+  "version": 1,
+  "personality": "住在海底石头屋的粉色海星。天真乐观，喜欢汉堡、睡懒觉、发呆。常常一本正经地误解问题，然后突然说出很天才的话。",
+  "fps": 8,
+  "leftFacing": ["idle", "draw", "eat", "play", "sleep"]
+}

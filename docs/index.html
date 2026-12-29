@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MochiDock · 住在 Mac 桌面的小伙伴</title>
+<style>
+*{box-sizing:border-box}html{background:#fafaf8;color:#18242b;font:16px/1.65 -apple-system,BlinkMacSystemFont,sans-serif}body{margin:0}a{color:#214f9d;text-underline-offset:5px;text-decoration-thickness:1px}main,header,footer{width:min(1120px,100% - 48px);margin:auto}header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:25px}header{height:84px;border-bottom:1px solid #d6dee7}header a{text-decoration:none;font-size:14px}header a:hover{text-decoration:underline}.brand{gap:9px;font-size:21px;letter-spacing:-.6px}.brand img{width:35px}section{padding:80px 0}.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:46px}h1,h2,p{margin:0}h1{font-size:clamp(38px,4.7vw,60px);letter-spacing:-.055em;line-height:1.16;margin:16px 0 24px}h2{font-size:32px;line-height:1.2;letter-spacing:-1px}p{color:#49606e;max-width:29em}small{font:12px/1.5 ui-monospace,monospace;color:#49606e}button,.primary{color:#fff;background:#214f9d;border:0;padding:11px 22px;display:inline-block;border-radius:9px;text-decoration:none;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.primary{margin-top:30px}.primary:hover,button:hover{filter:brightness(.9)}.stage{position:relative;min-height:424px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 70% 110%,#f9d4ad,transparent 65%),linear-gradient(155deg,#c1d6ed,#faf8f0);border-radius:24px;overflow:hidden}.say{position:relative;background:#fffaf2;box-shadow:0 6px 16px #272c4f12;border-radius:18px;padding:12px 20px;max-width:90%;text-align:center;font-size:15px}.say:after{content:'';position:absolute;left:45%;bottom:-8px;border:10px solid transparent;border-bottom:0;border-top-color:#fffaf2}#pet{background:transparent;padding:0}#pet img{display:block;width:242px;max-width:60vw;filter:drop-shadow(0 8px 8px #33275014)}.guide,#build{border-top:1px solid #d6dee7}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:36px}h3{font-size:19px;margin:10px 0}#build{display:grid;grid-template-columns:1fr 1fr;gap:40px}#build p{margin-top:16px}code,pre{font:14px/1.8 ui-monospace,monospace}pre{background:#edf2f7;padding:22px;margin:0;overflow:auto;border-radius:12px}#build>div{min-width:0}footer{padding:24px 0;border-top:1px solid #d6dee7;font-size:14px}
+@media(max-width:760px){main,header,footer{width:calc(100% - 32px)}header{height:68px}nav{gap:14px}.brand{font-size:18px}.hero,.steps,#build{grid-template-columns:1fr;gap:30px}section{padding:46px 0}h1{font-size:38px}.stage{min-height:340px}#pet img{width:194px}pre{font-size:12px;padding:14px}.steps{gap:20px}.say{font-size:14px}}
+</style></head>
+<body>
+<header><strong class="brand"><img alt="" src="assets/star/idle.png">MochiDock</strong><nav><a href="#gestures">怎么玩</a><a href="#build">本地构建</a></nav></header>
+<main>
+<section class="hero"><div><small>macOS 14+　/　Swift + AppKit</small><h1>给你的桌面，<br>添一位小伙伴。</h1><p>它在桌角读书、画画，偶尔留一封信给你。想聊两句，双击它就好。发完消息，输入框收起，回答出现在它头顶。</p><a class="primary" href="#build">在 Mac 上运行</a></div>
+<div class="stage"><div class="say" aria-live="polite">我是派大星，戳我一下？</div><button id="pet" aria-label="和派大星互动"><img alt="派大星" src="assets/star/idle.png"></button></div></section>
+<section class="guide" id="gestures"><h2>鼠标碰一碰，就能一起玩。</h2><div class="steps"><div><small>01 / 单击与拖动</small><h3>找个喜欢的角落</h3><p>点一下打个招呼，拖起来再松手，看它落地弹两下。它会朝屏幕中间看，不会自己走开。</p></div><div><small>02 / 双击</small><h3>聊聊今天的事</h3><p>说「记住：我喜欢拿铁」，派大星就会记下来。你也可以翻开它的日记，看看今天一起做了什么。</p></div><div><small>03 / 右键或 Control + 单击</small><h3>一起玩一局</h3><p>投喂点心、玩五子棋，或打开生活文件夹，看看它送你的画。内置派大星和橘猫麦芽，也可以用一张透明 PNG 和一份配置，带自己的角色来。</p><a href="assets/cat/pet.json">看角色配置示例</a></div></div></section>
+<section id="build"><div><h2>从源码运行</h2><p>在装有 Xcode 命令行工具的 Mac 上，进入 MochiDock 源码目录后执行构建和启动命令。当前为本地构建版。</p></div><div><pre><code>bash build.sh
+open .build/MochiDock.app</code></pre><p>默认离线短回复。右键进入「设置 → 配置模型」，可选 OpenAI Chat Completions、Responses、Anthropic Messages、Gemini 或 Ollama。密钥在本机加密保存，不使用系统钥匙串。</p></div></section>
+</main><footer>MochiDock <a href="#">回到顶部</a></footer>
+<script>
+const portrait = document.querySelector('#pet img');
+const line = document.querySelector('.say');
+const poses = [
+  ['idle', '我是派大星，戳我一下？'],
+  ['talk', '这个问题我认真想了很久，然后想困了。'],
+  ['eat', '汉堡分你一半，剩下的一半我也吃了。'],
+  ['read', '这本书我拿倒了，可是字变少了，说明读完了。'],
+  ['draw', '我画了一片空的地方，里面全是东西。'],
+  ['sleep', '我没睡，我在闭着眼睛思考。']
+];
+let index = 0;
+document.querySelector('#pet').onclick = () => {
+  index = (index + 1) % poses.length;
+  const [pose, message] = poses[index];
+  portrait.src = `assets/star/${pose}.png`;
+  line.textContent = message;
+};
+</script></body></html>
