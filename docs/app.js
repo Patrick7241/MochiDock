@@ -11,13 +11,31 @@ let state,p,pet,pets,cfg={},page='',pose='idle',shot='',draft='',pending='',wait
 const img=(k,who=pet)=>who.images[k]||who.images.idle;
 const save=()=>{if(native)post('save',{state});else try{localStorage.setItem('mochi-demo',JSON.stringify(state))}catch{toast('浏览器未保存试用记录。')}};
 function toast(s){let el=$('#toast');el.hidden=false;el.textContent=s;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.hidden=true,4200)}
+const lifeLists=['events','memory','history','shelf','photos'];
+function cleanLife(raw){
+ const out={...newLife()};
+ for(const k in raw)out[k]=raw[k];
+ for(const k of lifeLists)out[k]=Array.isArray(out[k])?[...out[k]]:[];
+ out.events=out.events.filter(e=>e&&typeof e==='object'&&!Array.isArray(e));
+ out.memory=out.memory.filter(m=>typeof m==='string');
+ out.history=out.history.filter(m=>m&&typeof m==='object'&&!Array.isArray(m));
+ out.shelf=out.shelf.filter(s=>typeof s==='string');
+ out.photos=out.photos.filter(q=>q&&typeof q==='object'&&!Array.isArray(q)&&typeof q.pose==='string');
+ out.scores=out.scores&&typeof out.scores==='object'&&!Array.isArray(out.scores)?{...out.scores}:{};
+ return out;
+}
 function boot(data){
- state={lives:{},prefs:{mode:'安静',size:146},...data.state};setRoster(data);applyPrefs();save();
+ // WebKit 桥接会把同一份数据里的空数组映射成同一个 JS 数组，
+ // 这里先深拷贝再逐条整理，避免 events/memory/photos 互相串数据。
+ let saved={};try{saved=JSON.parse(JSON.stringify(data.state??{}))}catch{saved={}}
+ state={lives:{},prefs:{mode:'安静',size:146},...saved};
+ if(!state.lives||typeof state.lives!=='object')state.lives={};
+ setRoster(data);applyPrefs();save();
  if(state.prefs.weather)askWeather();
  if(native)post('smoke');else {document.body.className='demo';go('menu')}
 }
 function setRoster(data){
- pets=data.pets;pet=pets.find(t=>t.id===data.id)||pets[0];state.active=pet.id;p=state.lives[pet.id]??=newLife();pass(p);
+ pets=data.pets;pet=pets.find(t=>t.id===data.id)||pets[0];state.active=pet.id;p=state.lives[pet.id]=cleanLife(state.lives[pet.id]||{});pass(p);
  if(!p.events.length)record(p,`我叫${pet.name}。今天第一次和你在桌面见面。`);
  if(p.sleeping&&p.energy>=90)p.sleeping=false;
  autoAt=nextMoment(state.prefs.mode,true);lastActivity=Date.now();
@@ -57,10 +75,10 @@ function pop(html,yes,confirm='确定',cancel='取消',onCancel=()=>{}){
  modal.innerHTML=html+`<div class="row"><button id="cancel">${cancel}</button>${yes?`<button class="solid" id="confirm">${confirm}</button>`:''}</div>`;modal.oncancel=onCancel;$('#cancel').onclick=()=>{modal.close();onCancel()};if(yes)$('#confirm').onclick=()=>{modal.close();yes()};modal.showModal()
 }
 function feed(){return head('投喂',`<small>饱腹 ${Math.round(p.food)} / 100</small>`)+`<div class="games snacks">${['芝士汉堡','黄油饼干','小鱼干','草莓牛奶'].map(x=>button(x,'snack:'+x)).join('')}</div>`}
-function snap(){p.photos.unshift({at:new Date().toLocaleString('zh-CN'),pose});p.photos=p.photos.slice(0,18);record(p,'在桌面留下了一张纪念照。');save();toast('已保存到日记的照片墙。')}
+function snap(){p.photos=[{at:new Date().toLocaleString('zh-CN'),pose},...p.photos].slice(0,18);record(p,'在桌面留下了一张纪念照。');save();toast('已保存到日记的照片墙。')}
 function notes(){return head('日记',button('照片墙','photos','camera')+button('收藏柜','shelf','memory'))+`<p class="intro">${esc(pet.name)}的本地生活记录 · 每天自动整理</p>`+diary(p).map(({d,rows,body})=>`<article class="card"><div class="row"><h2>${d}</h2>${button('删除','day:'+d,'','ghost red')}</div><p>${esc(body)}</p><details><summary>这一天的 ${rows.length} 件事</summary>${rows.map(e=>`<p class="small entry">${e.h}　${esc(e.body)}</p>`).join('')}</details></article>`).join('')}
-function memory(){return head('我们的记忆',button('添加记忆','add','add','solid'))+`<p class="intro">对话里说「记住：我喜欢…」就能保存。发消息时，最近 12 条记忆会随上下文发送给你配置的模型。</p>`+(p.memory.length?p.memory.map((m,i)=>`<article class="card row listentry"><p class="grow">${esc(m)}</p>${button('编辑','edit:'+i)}${button('删除','forget:'+i,'','red')}</article>`).join(''):`<div class="empty"><img src="${img('read')}" alt="">我该记住关于你的什么事？</div>`)}
-function edit(i){pop(`<h2>记住这件事</h2><textarea id="memo" maxlength="240" rows="4">${esc(p.memory[i])}</textarea>`,()=>{let value=$('#memo').value.trim();if(!value)return;if(i>=0)p.memory[i]=value;else remember(p,value);save();render()},'保存');$('#memo').focus()}
+function memory(){return head('我们的记忆',button('添加记忆','add','add','solid'))+`<p class="intro">对话里说「记住：我喜欢…」就能保存。发消息时，最近 12 条记忆会随上下文发送给你配置的模型。</p>`+(p.memory.length?p.memory.map((m,i)=>`<article class="card row listentry"><p class="grow">${esc(typeof m==='string'?m:'')}</p>${button('编辑','edit:'+i)}${button('删除','forget:'+i,'','red')}</article>`).join(''):`<div class="empty"><img src="${img('read')}" alt="">我该记住关于你的什么事？</div>`)}
+function edit(i){pop(`<h2>记住这件事</h2><textarea id="memo" maxlength="240" rows="4">${esc(typeof p.memory[i]==='string'?p.memory[i]:'')}</textarea>`,()=>{let value=$('#memo').value.trim();if(!value)return;if(i>=0)p.memory[i]=value;else remember(p,value);save();render()},'保存');$('#memo').focus()}
 function rosterView(){return head('换角色',native?button('导出示例','example')+button('导入','import','add','solid'):'<small>浏览器试用 · 导入请使用 Mac 版</small>')+`<div class="petgrid">${pets.map(q=>`<article class="card petcard ${pet.id===q.id?'chosen':''}"><img src="${img('idle',q)}" alt="${esc(q.name)}"><h3>${esc(q.name)}</h3><p class="small">${esc(q.personality)}</p>${pet.id===q.id?'<span class="pill">正在陪你</span>':button('换成它','choose:'+q.id)}${!['star','cat',pet.id].includes(q.id)?button('移除','remove:'+q.id,'','ghost red'):''}</article>`).join('')}</div><div class="card"><h3>制作自己的伙伴</h3><p class="intro">在文件夹里放入 pet.json 和透明的 idle.png 就可以导入。走路、睡觉、说话等姿势可选，连续帧请按 walk.png、walk-2.png 顺序命名。</p></div>`}
 const agentNames={claude:'Claude Code',codex:'Codex',siada:'Siada',hermes:'Hermes',test:'测试通知',mochi:'MochiDock'};
 const agentName=a=>agentNames[a]||a;
