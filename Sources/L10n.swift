@@ -138,7 +138,9 @@ enum L10n {
   "voice.micFailed": "Could not start the microphone.",
   "voice.noMic": "No microphone is available.",
   "voice.resources": "Microphone access and offline dictation resources are required. You can use system dictation instead.",
-  "weather.unavailable": "Weather is unavailable right now."
+  "weather.unavailable": "Weather is unavailable right now.",
+  "windows.enabled": "Window sensing is on. I’ll occasionally sit on a window edge.",
+  "windows.needPermission": "Screen Recording permission is needed to read window positions. Allow MochiDock in System Settings → Privacy & Security → Screen Recording, then reopen MochiDock."
  },
  "zh-CN": {
   "agent.connected": "已接入 {agent} 的通知。",
@@ -272,7 +274,9 @@ enum L10n {
   "voice.micFailed": "麦克风启动失败。",
   "voice.noMic": "没有可用的麦克风。",
   "voice.resources": "需要麦克风权限和离线听写资源，可改用系统听写。",
-  "weather.unavailable": "天气暂不可用。"
+  "weather.unavailable": "天气暂不可用。",
+  "windows.enabled": "已开启窗口感知，我偶尔会坐到窗口顶边。",
+  "windows.needPermission": "需要屏幕录制权限才能读取窗口位置。请在系统设置 → 隐私与安全性 → 屏幕录制中允许 MochiDock，然后重新打开应用。"
  },
  "zh-TW": {
   "agent.connected": "已接入 {agent} 的通知。",
@@ -406,7 +410,9 @@ enum L10n {
   "voice.micFailed": "麥克風啟動失敗。",
   "voice.noMic": "沒有可用的麥克風。",
   "voice.resources": "需要麥克風權限和離線聽寫資源，可改用系統聽寫。",
-  "weather.unavailable": "天氣暫時無法使用。"
+  "weather.unavailable": "天氣暫時無法使用。",
+  "windows.enabled": "已開啟視窗感知，我偶爾會坐到視窗頂邊。",
+  "windows.needPermission": "需要螢幕錄製權限才能讀取視窗位置。請在系統設定 → 隱私權與安全性 → 螢幕錄製中允許 MochiDock，然後重新開啟應用程式。"
  },
  "ja-JP": {
   "agent.connected": "{agent} の通知を接続しました。",
@@ -540,7 +546,9 @@ enum L10n {
   "voice.micFailed": "マイクを開始できませんでした。",
   "voice.noMic": "利用できるマイクがありません。",
   "voice.resources": "マイク権限とオフライン音声入力リソースが必要です。システムの音声入力も使えます。",
-  "weather.unavailable": "天気情報は現在利用できません。"
+  "weather.unavailable": "天気情報は現在利用できません。",
+  "windows.enabled": "ウィンドウ感知をオンにしました。ときどきウィンドウの上に座るね。",
+  "windows.needPermission": "ウィンドウの位置を読み取るには画面収録の権限が必要です。システム設定 → プライバシーとセキュリティ → 画面収録 で MochiDock を許可し、MochiDock を開き直してください。"
  },
  "ko-KR": {
   "agent.connected": "{agent} 알림을 연결했습니다.",
@@ -674,7 +682,9 @@ enum L10n {
   "voice.micFailed": "마이크를 시작할 수 없습니다.",
   "voice.noMic": "사용할 수 있는 마이크가 없습니다.",
   "voice.resources": "마이크 권한과 오프라인 받아쓰기 리소스가 필요합니다. 시스템 받아쓰기를 대신 사용할 수 있습니다.",
-  "weather.unavailable": "날씨 정보를 지금 사용할 수 없습니다."
+  "weather.unavailable": "날씨 정보를 지금 사용할 수 없습니다.",
+  "windows.enabled": "창 감지를 켰어. 가끔 창 위에 앉을게.",
+  "windows.needPermission": "창 위치를 읽으려면 화면 기록 권한이 필요해. 시스템 설정 → 개인정보 보호 및 보안 → 화면 기록에서 MochiDock을 허용한 뒤 MochiDock을 다시 열어 줘."
  },
  "fr-FR": {
   "agent.connected": "Les notifications de {agent} sont connectées.",
@@ -808,7 +818,9 @@ enum L10n {
   "voice.micFailed": "Impossible de démarrer le microphone.",
   "voice.noMic": "Aucun microphone disponible.",
   "voice.resources": "L’accès au micro et les ressources de dictée hors ligne sont requis. Vous pouvez utiliser la dictée du système à la place.",
-  "weather.unavailable": "La météo est indisponible pour le moment."
+  "weather.unavailable": "La météo est indisponible pour le moment.",
+  "windows.enabled": "La détection des fenêtres est activée. Je m’assiérai parfois sur le bord d’une fenêtre.",
+  "windows.needPermission": "L’autorisation d’enregistrement d’écran est nécessaire pour lire la position des fenêtres. Autorisez MochiDock dans Réglages Système → Confidentialité et sécurité → Enregistrement d’écran, puis rouvrez MochiDock."
  },
  "de-DE": {
   "agent.connected": "Benachrichtigungen von {agent} sind verbunden.",
@@ -942,7 +954,9 @@ enum L10n {
   "voice.micFailed": "Das Mikrofon konnte nicht gestartet werden.",
   "voice.noMic": "Kein Mikrofon verfügbar.",
   "voice.resources": "Mikrofonzugriff und Offline-Diktierressourcen werden benötigt. Alternativ die Systemdiktierfunktion nutzen.",
-  "weather.unavailable": "Wetterdaten sind derzeit nicht verfügbar."
+  "weather.unavailable": "Wetterdaten sind derzeit nicht verfügbar.",
+  "windows.enabled": "Fenstererkennung ist an. Ich setze mich gelegentlich auf eine Fensterkante.",
+  "windows.needPermission": "Zum Lesen von Fensterpositionen ist die Berechtigung „Bildschirmaufnahme“ nötig. Erlaube MochiDock unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme und öffne MochiDock erneut."
  },
  "es-ES": {
   "agent.connected": "Las notificaciones de {agent} están conectadas.",
@@ -1076,7 +1090,9 @@ enum L10n {
   "voice.micFailed": "No se pudo iniciar el micrófono.",
   "voice.noMic": "No hay micrófono disponible.",
   "voice.resources": "Se requieren permiso de micrófono y recursos de dictado sin conexión. Puedes usar el dictado del sistema.",
-  "weather.unavailable": "El tiempo no está disponible por ahora."
+  "weather.unavailable": "El tiempo no está disponible por ahora.",
+  "windows.enabled": "Detección de ventanas activada. A veces me sentaré en el borde de una ventana.",
+  "windows.needPermission": "Se necesita el permiso de grabación de pantalla para leer la posición de las ventanas. Permite MochiDock en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y vuelve a abrir MochiDock."
  },
  "pt-BR": {
   "agent.connected": "As notificações de {agent} estão conectadas.",
@@ -1210,7 +1226,9 @@ enum L10n {
   "voice.micFailed": "Não foi possível iniciar o microfone.",
   "voice.noMic": "Nenhum microfone disponível.",
   "voice.resources": "São necessárias permissão de microfone e recursos de ditado offline. Você pode usar o ditado do sistema.",
-  "weather.unavailable": "O clima está indisponível no momento."
+  "weather.unavailable": "O clima está indisponível no momento.",
+  "windows.enabled": "Detecção de janelas ativada. De vez em quando vou sentar na borda de uma janela.",
+  "windows.needPermission": "A permissão de gravação de tela é necessária para ler a posição das janelas. Permita o MochiDock em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela e abra o MochiDock novamente."
  },
  "ru-RU": {
   "agent.connected": "Уведомления от {agent} подключены.",
@@ -1344,7 +1362,9 @@ enum L10n {
   "voice.micFailed": "Не удалось запустить микрофон.",
   "voice.noMic": "Микрофон недоступен.",
   "voice.resources": "Нужны доступ к микрофону и ресурсы офлайн-диктовки. Можно использовать системную диктовку.",
-  "weather.unavailable": "Погода сейчас недоступна."
+  "weather.unavailable": "Погода сейчас недоступна.",
+  "windows.enabled": "Распознавание окон включено. Иногда я буду сидеть на краю окна.",
+  "windows.needPermission": "Для чтения положения окон нужно разрешение «Запись экрана». Разрешите MochiDock в Системные настройки → Конфиденциальность и безопасность → Запись экрана и откройте MochiDock заново."
  }
 }
 """#

@@ -146,6 +146,12 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       return
     }
     resolveLaunchLanguage()
+    if !smoke {
+      refreshWindowSense()
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(appActivated), name: NSApplication.didBecomeActiveNotification,
+        object: nil)
+    }
     refreshMenus()
     item.button?.image = NSImage(
       systemSymbolName: "pawprint.fill", accessibilityDescription: "MochiDock")
@@ -599,8 +605,33 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         "protocol": connection.format.rawValue, "model": connection.model, "needsKey": needsKey,
         "host": connection.endpoint?.host ?? "", "launch": SMAppService.mainApp.status == .enabled,
         "agents": agentInfo["agents"] ?? [], "inbox": agentInfo["inbox"] ?? "",
+        "windowAccess": WindowSense.allowed, "windowsActive": desktop.windowSense,
       ])
   }
+  func requestWindowAccess() {
+    guard !smoke else { return }
+    if WindowSense.allowed {
+      desktop.setWindowSense(true)
+      settings()
+      notice(L10n.t("windows.enabled"))
+      return
+    }
+    let granted = WindowSense.request()
+    desktop.setWindowSense(granted)
+    settings()
+    notice(L10n.t(granted ? "windows.enabled" : "windows.needPermission"))
+  }
+  func refreshWindowSense(announce: Bool = false) {
+    guard !smoke else { return }
+    let wants = (db.load()["prefs"] as? Object)?["windows"] as? Bool == true
+    let before = desktop.windowSense
+    desktop.setWindowSense(wants)
+    if before != desktop.windowSense || announce {
+      settings()
+      notice(L10n.t(desktop.windowSense ? "windows.enabled" : "windows.needPermission"))
+    }
+  }
+  @objc func appActivated() { refreshWindowSense() }
   @objc func changeAPI(_ picker: NSPopUpButton) {
     let api = API.allCases[picker.indexOfSelectedItem]
     guard let field = picker.superview?.viewWithTag(11) as? NSTextField else { return }
@@ -1166,7 +1197,20 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       case "quitPet": NSApp.terminate(nil)
       case "layout" where desktop.paused: layout(text, photo: screenData != nil)
       case "endMic": voice.stop()
+      case "windowAccess": requestWindowAccess()
+      case "windowCheck": refreshWindowSense(announce: true)
+      case "screenSettings":
+        if let url = URL(
+          string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+        {
+          NSWorkspace.shared.open(url)
+        }
       case "prefs":
+        if let wants = obj["windows"] as? Bool, !smoke {
+          let before = desktop.windowSense
+          desktop.setWindowSense(wants)
+          if before != desktop.windowSense { settings() }
+        }
         desktop.quiet = obj["quiet"] as? Bool == true
         if let w = obj["size"] as? Double, abs(w - desktop.panel.frame.width) > 0.5 {
           desktop.resize(w)

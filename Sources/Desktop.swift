@@ -109,13 +109,24 @@ final class Desktop {
     scroll = NSScrollView()
   var deadline = 0.0, bubbleUntil = 0.0, paused = false, last = CACurrentMediaTime(), velocity = 0.0
   var quiet = true { didSet { avatar.still = quiet } }
-  var falling = false, chase = false, seeking = false
+  var falling = false, chase = false, seeking = false, windowSense = false
+  private var perch: Perch?
+  private var autoPerch = false, move: Move?
+  private var lastTrack = 0.0
+  private struct Perch { let number: Int; var rect: NSRect }
+  private struct Move {
+    var walking = true
+    let targetX: CGFloat, targetFloor: CGFloat, hopTime: Double
+    var from = NSPoint.zero, startedAt = 0.0
+  }
   var available: Bool {
     panel.isVisible && !paused && !speech.isVisible && !avatar.moved && !falling && !seeking
-      && !chase && (avatar.pose == "idle" || avatar.pose == "sleep")
+      && !chase && move == nil && perch == nil
+      && (avatar.pose == "idle" || avatar.pose == "sleep")
   }
   var floor: CGFloat = 0, timer: Timer?, event: (String) -> Void = { _ in }
   var visible: NSRect { (panel.screen ?? NSScreen.main ?? NSScreen.screens[0]).visibleFrame }
+  var screenFloor: CGFloat { visible.minY - panel.frame.height * 0.067 }
   init() {
     for w in [panel, speech] {
       w.styleMask = [.borderless, .nonactivatingPanel]
@@ -159,7 +170,7 @@ final class Desktop {
         self.speech.orderOut(nil)
       case "drop":
         self.seeking = false
-        self.fall()
+        self.land()
         self.act("idle", duration: 3)
         self.event("drop")
       case "tap" where self.seeking:
@@ -251,14 +262,102 @@ final class Desktop {
     speech.orderFrontRegardless()
   }
   func fall() {
-    floor = visible.minY - panel.frame.height * 0.067
+    clearPerch()
+    floor = screenFloor
     velocity = 0
     falling = true
   }
+  private func clearPerch() {
+    perch = nil
+    autoPerch = false
+    move = nil
+  }
+  func releasePerch() {
+    guard perch != nil || autoPerch else { return }
+    clearPerch()
+    floor = screenFloor
+    if panel.frame.origin.y > floor + 0.5 {
+      velocity = 0
+      falling = true
+    }
+  }
+  func setWindowSense(_ on: Bool) {
+    let active = on && WindowSense.allowed
+    guard active != windowSense else { return }
+    windowSense = active
+    if !active { releasePerch() }
+  }
+  func land() {
+    clearPerch()
+    let box = visible
+    let w = panel.frame.width
+    let base = box.minY - w * 0.067
+    let pos = panel.frame.origin
+    if windowSense, let edge = WindowSense.landingEdge(at: pos, size: w, screen: box) {
+      let target = edge.rect.maxY - w * 0.067
+      floor = target
+      perch = Perch(number: edge.number, rect: edge.rect)
+      velocity = 0
+      if pos.y < target { panel.setFrameOrigin(NSPoint(x: pos.x, y: target)) }
+      falling = pos.y > target + 0.5
+      lastTrack = 0
+      return
+    }
+    if pos.y - base > max(48, w * 0.45) {
+      floor = max(base, pos.y - max(8, w * 0.12))
+    } else {
+      floor = base
+    }
+    velocity = 0
+    falling = pos.y > floor + 0.5
+  }
+  private func beginPerch(duration: Double) -> Bool {
+    guard !seeking, !falling, !avatar.moved else { return false }
+    let box = visible
+    let w = panel.frame.width
+    guard let edge = WindowSense.perchEdge(screen: box, size: w, near: panel.frame.midX)
+    else { return false }
+    let r = edge.rect
+    let targetX = max(box.minX, min(box.maxX - w, r.midX - w / 2))
+    let targetFloor = r.maxY - w * 0.067
+    let now = CACurrentMediaTime()
+    perch = Perch(number: edge.number, rect: r)
+    autoPerch = true
+    chase = false
+    velocity = 0
+    deadline = now + duration
+    let pos = panel.frame.origin
+    if abs(pos.x - targetX) < 2 && abs(pos.y - targetFloor) < 2 {
+      move = nil
+      floor = targetFloor
+      panel.setFrameOrigin(NSPoint(x: targetX, y: targetFloor))
+    } else {
+      move = Move(
+        targetX: targetX, targetFloor: targetFloor,
+        hopTime: min(1.0, 0.42 + Double(abs(targetFloor - pos.y)) / 1600))
+      avatar.facesRight = targetX > pos.x
+      if avatar.pose != "walk" {
+        avatar.needsDisplay = true
+        avatar.pose = "walk"
+        avatar.start = now
+      }
+    }
+    return true
+  }
   func act(_ action: String, duration: Double = 5) {
     let now = CACurrentMediaTime()
+    if action == "perch" {
+      if windowSense, beginPerch(duration: duration) { return }
+      act("idle")
+      return
+    }
+    if move != nil || (action == "idle" && autoPerch) {
+      if perch != nil || autoPerch { releasePerch() }
+      move = nil
+    }
     deadline = action == "idle" ? .infinity : now + duration
     if action == "hide" {
+      clearPerch()
       seeking = true
       falling = false
       let box = visible
@@ -292,7 +391,7 @@ final class Desktop {
       speech.orderOut(nil)
       return
     }
-    if !chase { faceCenter() }
+    if !chase && move == nil { faceCenter() }
     if speech.isVisible {
       if speech.frame.contains(NSEvent.mouseLocation) { bubbleUntil = max(bubbleUntil, now + 4) }
       if now > bubbleUntil { speech.orderOut(nil) } else { anchor(speech) }
@@ -310,6 +409,54 @@ final class Desktop {
     let box = visible
     let w = panel.frame.width
     if now > deadline { act("idle") }
+    if let m = move {
+      if m.walking {
+        let dx = m.targetX - pos.x
+        pos.x += max(-280 * dt, min(280 * dt, dx))
+        avatar.facesRight = dx > 0
+        pos.y = floor
+        if abs(m.targetX - pos.x) <= 1.5 {
+          pos.x = m.targetX
+          move?.walking = false
+          move?.from = pos
+          move?.startedAt = now
+        }
+      } else {
+        let t = min(1, (now - m.startedAt) / m.hopTime)
+        let ease = 1 - pow(1 - t, 3)
+        pos.x = m.from.x + (m.targetX - m.from.x) * ease
+        pos.y = m.from.y + (m.targetFloor - m.from.y) * t + sin(.pi * t) * 34
+        if t >= 1 {
+          pos = NSPoint(x: m.targetX, y: m.targetFloor)
+          move = nil
+          floor = m.targetFloor
+          velocity = 0
+          falling = false
+          if avatar.pose != "idle" {
+            avatar.needsDisplay = true
+            avatar.pose = "idle"
+            avatar.start = now
+          }
+        }
+      }
+      pos.x = max(box.minX, min(box.maxX - w, pos.x))
+      pos.y = min(box.maxY - w, max(box.minY - w * 0.067, pos.y))
+      if pos != panel.frame.origin { panel.setFrameOrigin(pos) }
+      return
+    }
+    if let p = perch, !falling, now - lastTrack > 0.35 {
+      lastTrack = now
+      if let r = WindowSense.rect(number: p.number) {
+        if r != p.rect {
+          pos.x += r.minX - p.rect.minX
+          pos.y += r.maxY - p.rect.maxY
+          perch?.rect = r
+          floor = r.maxY - w * 0.067
+        }
+      } else {
+        releasePerch()
+      }
+    }
     if chase {
       let distance = NSEvent.mouseLocation.x - w / 2 - pos.x
       avatar.facesRight = distance > 0
