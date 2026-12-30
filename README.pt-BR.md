@@ -10,7 +10,7 @@ Vêm dois personagens juntos: **Patrick Star (派大星)** e **Malt (麦芽)**, 
 
 **macOS 14+ · Funciona sem nenhuma rede · Tudo fica no seu Mac**
 
-*A interface do próprio app ainda está em chinês — só esta documentação está traduzida.*
+*A interface do próprio app está disponível nos 10 idiomas desta documentação, acompanha o idioma do seu Mac e pode ser trocada nas configurações.*
 
 ## Deixe seu agente fazer a instalação
 
@@ -22,7 +22,7 @@ Depois de abrir, há exatamente duas coisas na tela: o personagem no canto e uma
 
 | Menu de interação | Como o personagem está se sentindo | Jogos |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu.png" alt="Menu de interação: conversar, petiscos, jogos, tarefas de agentes, estado, memórias, diário, trocar de personagem, configurações" width="310"> | <img src="docs/screenshots/status.png" alt="Humor, energia, saciedade, curiosidade, intimidade e tédio, além de dormir, dançar, ler e desenhar" width="310"> | <img src="docs/screenshots/games.png" alt="Pedra, papel ou tesoura, pesca na baía, gobang, apanhar moedas, barreiras na área de trabalho, esconde-esconde, correr do mouse, lojinha de petiscos" width="310"> |
+| <img src="docs/screenshots/pt-BR/menu.png" alt="Menu de interação: conversar, petiscos, jogos, tarefas de agentes, estado, memórias, diário, trocar de personagem, configurações" width="310"> | <img src="docs/screenshots/pt-BR/status.png" alt="Humor, energia, saciedade, curiosidade, intimidade e tédio, além de dormir, dançar, ler e desenhar" width="310"> | <img src="docs/screenshots/pt-BR/games.png" alt="Pedra, papel ou tesoura, pesca na baía, gobang, apanhar moedas, barreiras na área de trabalho, esconde-esconde, correr do mouse, lojinha de petiscos" width="310"> |
 
 Essas imagens vêm de um build de teste isolado. Em uma área de trabalho comum você só vê o próprio personagem.
 
@@ -60,7 +60,7 @@ Diga “Lembra: eu gosto de jardim”, depois clique com o botão direito → �
 
 | Lembra “jardim, hambúrguer”, de ótimo humor | Lembra “chuva, devaneio”, em baixa |
 | :---: | :---: |
-| <img src="docs/artwork/garden.png" alt="Quadro de Patrick “Jardim que Dança”: colinas quentes com flores e um hambúrguer" width="360"> | <img src="docs/artwork/rainy.png" alt="Quadro de Patrick “A Chuva Sente Falta dos Sonhos”: nuvens de chuva azul-escuras e linhas em círculos" width="360"> |
+| <img src="docs/artwork/pt-BR/garden.png" alt="Quadro de Patrick “Jardim que Dança”: colinas quentes com flores e um hambúrguer" width="360"> | <img src="docs/artwork/pt-BR/rainy.png" alt="Quadro de Patrick “A Chuva Sente Falta dos Sonhos”: nuvens de chuva azul-escuras e linhas em círculos" width="360"> |
 
 A mesma memória em outro humor rende outro tema, outra paleta e outro traço: o humor deixa as cores mais quentes ou mais frias, a energia muda o tremido das linhas e o quanto o desenho fica cheio, e uma memória que ele não consegue situar vira rabiscos abstratos. O diário dele registra o título, como foi feito e como ele se sentiu na hora.
 
@@ -112,7 +112,7 @@ As chaves ficam neste Mac, guardadas separadamente por protocolo e host. Deixar 
 - **Os registros ficam no seu Mac.** Conversas, memórias e estado existem só no seu Mac. Nada é enviado, rastreado ou sincronizado.
 - **Ele não espia sua tela.** A ferramenta de captura do sistema roda só quando você escolhe “Captura (选区)” na caixa de entrada; você vê a imagem antes de ela ser enviada e, se fechar a caixa de entrada, ela é descartada. Imagens nunca entram no histórico do chat. “Retrato (留影)” registra só a pose do personagem e a hora — não captura sua área de trabalho.
 - **O que vai para o modelo.** Ficha e estado do personagem, a hora, até as últimas 5 rodadas de conversa, 12 memórias explícitas e qualquer imagem que você mesmo anexar. O modelo não pode executar nada na sua máquina. Dá para limpar a conversa e apagar memórias separadamente antes de trocar de provedor.
-- **Desligado por padrão.** Ver o nome do app em uso, a bateria e o tempo ficam desligados até você ativar. Com o tempo ligado, a latitude e a longitude que você digitou são enviadas ao Open-Meteo uma vez por hora. O ditado usa o reconhecedor de chinês nativo do sistema e precisa da sua permissão.
+- **Desligado por padrão.** Ver o nome do app em uso, a bateria e o tempo ficam desligados até você ativar. Com o tempo ligado, a latitude e a longitude que você digitou são enviadas ao Open-Meteo uma vez por hora. O ditado usa o reconhecedor do sistema para o idioma atual da interface e precisa da sua permissão.
 
 ## Troque de personagem ou traga o seu
 

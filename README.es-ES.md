@@ -10,7 +10,7 @@ Lleva dos personajes integrados: **Patrick Star (派大星)** y **Malt (麦芽)*
 
 **macOS 14+ · Funciona sin ninguna red · Todo se queda en tu Mac**
 
-*La interfaz de la propia aplicación está por ahora en chino; solo esta documentación está traducida.*
+*La interfaz de la propia aplicación está disponible en los 10 idiomas de esta documentación, sigue el idioma de tu Mac y se puede cambiar en los ajustes.*
 
 ## Deja que tu agente lo instale
 
@@ -22,7 +22,7 @@ Después de lanzarla hay exactamente dos cosas en pantalla: el personaje en la e
 
 | Menú de interacción | Cómo se siente el personaje | Juegos |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu.png" alt="Menú de interacción: chat, meriendas, juegos, tareas de agentes, estado, recuerdos, diario, cambiar de personaje, ajustes" width="310"> | <img src="docs/screenshots/status.png" alt="Ánimo, energía, saciedad, curiosidad, cercanía y aburrimiento, más dormir, bailar, leer y dibujar" width="310"> | <img src="docs/screenshots/games.png" alt="Piedra papel o tijera, pesca en la bahía, gomoku, atrapar monedas, obstáculos de escritorio, escondite, persecución del ratón, tienda de meriendas" width="310"> |
+| <img src="docs/screenshots/es-ES/menu.png" alt="Menú de interacción: chat, meriendas, juegos, tareas de agentes, estado, recuerdos, diario, cambiar de personaje, ajustes" width="310"> | <img src="docs/screenshots/es-ES/status.png" alt="Ánimo, energía, saciedad, curiosidad, cercanía y aburrimiento, más dormir, bailar, leer y dibujar" width="310"> | <img src="docs/screenshots/es-ES/games.png" alt="Piedra papel o tijera, pesca en la bahía, gomoku, atrapar monedas, obstáculos de escritorio, escondite, persecución del ratón, tienda de meriendas" width="310"> |
 
 Estas capturas vienen de una compilación de pruebas aislada. En un escritorio normal solo ves al personaje.
 
@@ -60,7 +60,7 @@ Di «Recuerda: me gustan los jardines», luego clic derecho → «Estado (状态
 
 | Recuerda «jardines, hamburguesas», de muy buen humor | Recuerda «lluvia, ensoñación», decaído |
 | :---: | :---: |
-| <img src="docs/artwork/garden.png" alt="Cuadro de Patrick «Jardín que baila»: colinas cálidas con flores y una hamburguesa" width="360"> | <img src="docs/artwork/rainy.png" alt="Cuadro de Patrick «La lluvia extraña los sueños»: nubes de lluvia azul oscuro y líneas en espiral" width="360"> |
+| <img src="docs/artwork/es-ES/garden.png" alt="Cuadro de Patrick «Jardín que baila»: colinas cálidas con flores y una hamburguesa" width="360"> | <img src="docs/artwork/es-ES/rainy.png" alt="Cuadro de Patrick «La lluvia extraña los sueños»: nubes de lluvia azul oscuro y líneas en espiral" width="360"> |
 
 El mismo recuerdo con un humor distinto da otro tema, otra paleta y otro trazo: el ánimo pone los colores cálidos o fríos, la energía cambia lo tembloroso del trazo y lo cargado del dibujo, y un recuerdo que no sabe ubicar se le convierte en espirales abstractas. Su diario anota el título, cómo lo hizo y cómo se sentía en ese momento.
 
@@ -112,7 +112,7 @@ Las claves se quedan en este Mac, guardadas por separado según protocolo y host
 - **Los registros se quedan en local.** Las conversaciones, los recuerdos y el estado viven solo en tu Mac. No se sube, no se rastrea ni se sincroniza nada.
 - **No espía tu pantalla.** La herramienta de capturas del sistema se ejecuta solo cuando eliges «Captura (选区)» en el cuadro de texto; ves una vista previa de la imagen antes de que se envíe, y cerrar el cuadro de texto la descarta. Las imágenes nunca se escriben en el historial del chat. «Retrato (留影)» solo anota la pose del personaje y la hora: no captura tu escritorio.
 - **Qué va al modelo.** La ficha y el estado del personaje, la hora, hasta los últimos 5 turnos de conversación, 12 recuerdos explícitos y cualquier imagen que adjuntes tú. El modelo no puede ejecutar nada en tu máquina. Puedes vaciar la conversación y borrar los recuerdos por separado antes de cambiar de proveedor.
-- **Apagado por defecto.** Detectar la aplicación en primer plano, la batería y el tiempo están apagados salvo que tú los actives. Con el tiempo activado, la latitud y la longitud que escribiste se envían a Open-Meteo una vez cada hora. El dictado usa el reconocedor de chino integrado y necesita tu permiso.
+- **Apagado por defecto.** Detectar la aplicación en primer plano, la batería y el tiempo están apagados salvo que tú los actives. Con el tiempo activado, la latitud y la longitud que escribiste se envían a Open-Meteo una vez cada hora. El dictado usa el reconocedor del sistema para el idioma actual de la interfaz y necesita tu permiso.
 
 ## Cambia de personaje, o trae el tuyo
 

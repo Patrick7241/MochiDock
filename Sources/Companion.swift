@@ -11,7 +11,7 @@ final class Voice {
   func say(_ s: String) {
     synth.stopSpeaking(at: .immediate)
     let u = AVSpeechUtterance(string: s)
-    u.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+    u.voice = AVSpeechSynthesisVoice(language: L10n.voiceLocale())
     u.rate = 0.5
     synth.speak(u)
   }
@@ -37,16 +37,16 @@ final class Voice {
     session = id
     SFSpeechRecognizer.requestAuthorization { status in
       guard status == .authorized else {
-        DispatchQueue.main.async { reply("请在系统设置中允许语音识别。", true) }
+        DispatchQueue.main.async { reply(L10n.t("voice.auth"), true) }
         return
       }
       AVCaptureDevice.requestAccess(for: .audio) { ok in
         DispatchQueue.main.async {
           guard self.session == id else { return }
-          guard ok, let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")),
+          guard ok, let recognizer = SFSpeechRecognizer(locale: Locale(identifier: L10n.voiceLocale())),
             recognizer.supportsOnDeviceRecognition, recognizer.isAvailable
           else {
-            reply("需要麦克风权限和中文离线听写资源，可改用系统听写。", true)
+            reply(L10n.t("voice.resources"), true)
             return
           }
           let req = SFSpeechAudioBufferRecognitionRequest()
@@ -54,14 +54,14 @@ final class Voice {
           let node = self.engine.inputNode
           let format = node.outputFormat(forBus: 0)
           guard format.sampleRate > 0 && format.channelCount > 0 else {
-            reply("没有可用的麦克风。", true)
+            reply(L10n.t("voice.noMic"), true)
             return
           }
           node.installTap(onBus: 0, bufferSize: 1024, format: format) { b, _ in req.append(b) }
           self.active = true
           do { try self.engine.start() } catch {
             self.stop()
-            reply("麦克风启动失败。", true)
+            reply(L10n.t("voice.micFailed"), true)
             return
           }
           self.recognition = recognizer.recognitionTask(with: req) { res, error in
@@ -129,7 +129,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
             id: id)
           { pets.append(pack) }
         }
-        guard !pets.isEmpty else { throw problem("内置角色素材缺失，请重新运行 build.sh。") }
+        guard !pets.isEmpty else { throw problem(L10n.t("app.missingAssets")) }
         let local = try files.contentsOfDirectory(at: packs, includingPropertiesForKeys: nil).sorted
         {
           $0.lastPathComponent < $1.lastPathComponent
@@ -145,17 +145,10 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       NSApp.terminate(nil)
       return
     }
-    let mainMenu = NSMenu()
-    let edit = NSMenu(title: "编辑")
-    for (title, key, action) in [
-      ("剪切", "x", "cut:"), ("复制", "c", "copy:"), ("粘贴", "v", "paste:"), ("全选", "a", "selectAll:"),
-      ("撤销", "z", "undo:"),
-    ] { edit.addItem(withTitle: title, action: Selector(action), keyEquivalent: key) }
-    mainMenu.addItem(withTitle: "编辑", action: nil, keyEquivalent: "").submenu = edit
-    NSApp.mainMenu = mainMenu
+    resolveLaunchLanguage()
+    refreshMenus()
     item.button?.image = NSImage(
       systemSymbolName: "pawprint.fill", accessibilityDescription: "MochiDock")
-    item.menu = menu()
     let cfg = WKWebViewConfiguration()
     cfg.websiteDataStore = .nonPersistent()
     cfg.userContentController.add(self, name: "mochi")
@@ -227,16 +220,40 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     inbox?.stop()
     if smoke { try? files.removeItem(at: library.root) }
   }
+  func resolveLaunchLanguage() {
+    if smoke {
+      L10n.lang = "zh-CN"
+      return
+    }
+    let args = CommandLine.arguments
+    if let i = args.firstIndex(of: "--lang"), i + 1 < args.count {
+      L10n.lang = L10n.normalize(args[i + 1])
+      return
+    }
+    let prefs = db.load()["prefs"] as? Object
+    L10n.lang = L10n.resolve(prefs?["lang"] as? String ?? "system")
+  }
+  func refreshMenus() {
+    let mainMenu = NSMenu()
+    let edit = NSMenu(title: L10n.t("menu.edit"))
+    for (key, equiv, action) in [
+      ("menu.cut", "x", "cut:"), ("menu.copy", "c", "copy:"), ("menu.paste", "v", "paste:"),
+      ("menu.selectAll", "a", "selectAll:"), ("menu.undo", "z", "undo:"),
+    ] { edit.addItem(withTitle: L10n.t(key), action: Selector(action), keyEquivalent: equiv) }
+    mainMenu.addItem(withTitle: L10n.t("menu.edit"), action: nil, keyEquivalent: "").submenu = edit
+    NSApp.mainMenu = mainMenu
+    item.menu = menu()
+  }
   func menu() -> NSMenu {
     let menu = NSMenu()
-    for (name, action) in [
-      ("互动菜单", "menu"), ("聊一聊", "chat"), ("投喂", "feed"), ("一起玩", "games"),
-      ("Agent 任务", "tasks"), ("换角色", "pets"),
-      ("生活文件夹", "folder"), ("设置", "settings"), ("显示 / 隐藏伙伴", "toggle"),
-      ("退出 MochiDock", "quit"),
+    for (key, action) in [
+      ("menu.interaction", "menu"), ("menu.chat", "chat"), ("menu.feed", "feed"),
+      ("menu.games", "games"), ("menu.tasks", "tasks"), ("menu.pets", "pets"),
+      ("menu.folder", "folder"), ("menu.settings", "settings"), ("menu.toggle", "toggle"),
+      ("menu.quit", "quit"),
     ] {
       let i = menu.addItem(
-        withTitle: name, action: #selector(command(_:)), keyEquivalent: action == "quit" ? "q" : "")
+        withTitle: L10n.t(key), action: #selector(command(_:)), keyEquivalent: action == "quit" ? "q" : "")
       i.representedObject = action
       i.target = self
     }
@@ -261,7 +278,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     do {
       let url = try library.home(selected)
       dismiss()
-      if !NSWorkspace.shared.open(url) { notice("无法打开生活文件夹。") }
+      if !NSWorkspace.shared.open(url) { notice(L10n.t("folder.openFailed")) }
     } catch { notice(error.localizedDescription) }
   }
   func syncLife(_ state: Object, all: Bool = false) {
@@ -272,7 +289,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       }
       folderError = false
     } catch {
-      if !folderError { notice("生活文件夹同步失败，记录仍保存在本机。") }
+      if !folderError { notice(L10n.t("folder.syncFailed")) }
       folderError = true
     }
   }
@@ -294,8 +311,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   }
   func layout(_ page: String, photo: Bool = false) {
     let sizes: [String: (CGFloat, CGFloat)] = [
-      "chat": (366, photo ? 180 : 102), "menu": (344, 322), "feed": (310, 174),
-      "status": (345, 312), "games": (370, 480), "memory": (374, 350),
+      "chat": (366, photo ? 180 : 102), "menu": (344, 334), "feed": (310, 186),
+      "status": (345, 312), "games": (370, 520), "memory": (374, 350),
       "tasks": (388, 470),
     ]
     let (w, h) = sizes[page] ?? (384, 430)
@@ -417,7 +434,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   }
   func loadAgents(silent: Bool = false) {
     guard files.fileExists(atPath: notifyScript.path) else {
-      if !silent { notice("缺少 Agent 通知脚本，请重新运行 build.sh。") }
+      if !silent { notice(L10n.t("agent.missingScript")) }
       return
     }
     runTool("/usr/bin/python3", [notifyScript.path, "status", "--json"], timeout: 15) {
@@ -427,7 +444,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         let parsed = try? JSONSerialization.jsonObject(with: data) as? Object,
         parsed["agents"] is [Object]
       else {
-        if !silent { self.notice("无法读取 Agent 接入状态。") }
+        if !silent { self.notice(L10n.t("agent.statusFailed")) }
         return
       }
       self.agentInfo = parsed
@@ -440,7 +457,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     guard ["claude", "codex", "qoder", "siada", "hermes", "all"].contains(agent),
       files.fileExists(atPath: notifyScript.path)
     else {
-      notice("缺少 Agent 通知脚本，请重新运行 build.sh。")
+      notice(L10n.t("agent.missingScript"))
       return
     }
     runTool(
@@ -450,10 +467,10 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       if code == 0 {
         self.loadAgents(silent: true)
         self.emit("agentSetupDone", ["agent": agent, "on": on])
-        self.notice(on ? "已接入 \(agent) 的通知。" : "已取消 \(agent) 的通知。")
+        self.notice(L10n.t(on ? "agent.connected" : "agent.disconnected", ["agent": agent]))
       } else {
         let detail = (err.isEmpty ? out : err).trimmingCharacters(in: .whitespacesAndNewlines)
-        self.notice(String((detail.isEmpty ? "操作失败。" : detail).prefix(160)))
+        self.notice(String((detail.isEmpty ? L10n.t("agent.failed") : detail).prefix(160)))
         self.emit("agentSetupDone", ["agent": agent, "on": on])
       }
     }
@@ -523,22 +540,22 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     func fail(_ message: String) {
       emit("agentReply", ["id": key, "agent": agent, "ok": false, "text": message])
     }
-    guard !text.isEmpty, text.count <= 2000 else { return fail("回复为空或超过 2000 字。") }
+    guard !text.isEmpty, text.count <= 2000 else { return fail(L10n.t("reply.empty")) }
     guard ["claude", "siada", "hermes"].contains(agent) else {
-      return fail("从桌宠回复暂不支持 \(agent)，请在终端里继续。")
+      return fail(L10n.t("reply.unsupported", ["agent": agent]))
     }
     guard let tool = toolPath(agent) else {
-      return fail("没有找到 \(agent) 命令，请在终端里继续这个任务。")
+      return fail(L10n.t("reply.noCommand", ["agent": agent]))
     }
     let validSession =
       session.range(of: "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$", options: .regularExpression) != nil
     var args: [String]
     switch agent {
     case "claude":
-      guard validSession else { return fail("这个任务没有可用的会话编号，请在终端里继续。") }
+      guard validSession else { return fail(L10n.t("reply.noSession")) }
       args = ["--resume", session, "-p", text, "--output-format", "json"]
     case "hermes":
-      guard validSession else { return fail("这个任务没有可用的会话编号，请在终端里继续。") }
+      guard validSession else { return fail(L10n.t("reply.noSession")) }
       args = ["chat", "-q", text, "-Q", "--resume", session]
     default:
       args = validSession
@@ -554,7 +571,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     }
     runTool(tool, args, cwd: cwd, timeout: 180) { [weak self] code, out, err, late in
       guard let self else { return }
-      if late { return fail("等了 3 分钟没有回应，已停止等待。") }
+      if late { return fail(L10n.t("reply.timeout")) }
       var answer: String
       if agent == "claude" {
         answer = self.parseClaudeOutput(out) ?? ""
@@ -564,8 +581,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       }
       guard code == 0, !answer.isEmpty else {
         let detail = self.cleanToolOutput(out + "\n" + err)
-        let hint = detail.isEmpty ? "没有收到回复" : String(detail.replacingOccurrences(of: "\n", with: " · ").prefix(120))
-        return fail("\(agent) 没有正常回应：\(hint)")
+        let hint = detail.isEmpty ? L10n.t("reply.none") : String(detail.replacingOccurrences(of: "\n", with: " · ").prefix(120))
+        return fail(L10n.t("reply.failed", ["agent": agent, "detail": hint]))
       }
       if answer.count > 1500 { answer = String(answer.prefix(1500)) + "…" }
       self.emit(
@@ -604,8 +621,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       window.makeKeyAndOrderFront(nil)
     }
     let alert = NSAlert()
-    alert.messageText = "对话模型"
-    alert.informativeText = "填写基础地址，不含请求路径。密钥在本机加密保存，不使用系统钥匙串。留空沿用同一协议和地址的密钥。本地服务可不填。"
+    alert.messageText = L10n.t("configure.title")
+    alert.informativeText = L10n.t("configure.info")
     let view = NSView(frame: NSRect(x: 0, y: 0, width: 355, height: 146))
     let picker = NSPopUpButton(frame: NSRect(x: 0, y: 116, width: 355, height: 28))
     picker.addItems(withTitles: API.allCases.map(\.rawValue))
@@ -625,9 +642,9 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     }
     alert.accessoryView = view
     alert.window.initialFirstResponder = connection.endpoint == nil ? url : secret
-    alert.addButton(withTitle: testAfterSave ? "保存并测试" : "保存")
-    alert.addButton(withTitle: "取消")
-    alert.addButton(withTitle: "移除当前连接的本地密钥")
+    alert.addButton(withTitle: L10n.t(testAfterSave ? "configure.saveTest" : "configure.save"))
+    alert.addButton(withTitle: L10n.t("configure.cancel"))
+    alert.addButton(withTitle: L10n.t("configure.removeKey"))
     alert.window.setFrameOrigin(window.frame.origin)
     desktop.anchor(alert.window)
     let result = alert.runModal()
@@ -642,17 +659,17 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         connection = c
         settings()
         if !c.local && modelKeys.token(for: c) == nil {
-          notice("连接信息已保存，请填写一次 API 密钥。")
+          notice(L10n.t("configure.savedNeedKey"))
         } else if testAfterSave {
           send([:], testing: true)
         } else {
-          notice("已保存，可点击测试连接。")
+          notice(L10n.t("configure.saved"))
         }
       }
       if result == .alertThirdButtonReturn {
         try modelKeys.remove(for: connection)
         settings()
-        notice("已移除当前连接的密钥。")
+        notice(L10n.t("configure.keyRemoved"))
       }
     } catch { notice(error.localizedDescription) }
   }
@@ -665,7 +682,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     let speak = obj["speak"] as? Bool == true
     artTask?.cancel()
     artTask = Task { @MainActor in
-      var painting = Painting(personality: pet.spec.personality, life: life)
+      var painting = Painting(personality: L10n.petPersonality(pet), life: life)
       if life["modelArt"] as? Bool == true, c.endpoint != nil, !Task.isCancelled,
         let token = self.modelKeys.token(for: c) ?? (c.local ? "" : nil),
         let answer = try? await Chat.send(c, token, painting.messages, onText: { _ in })
@@ -687,26 +704,26 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         }
         self.emit("artwork", data)
       } catch {
-        if !automatic { self.notice("没能保存画作，请检查生活文件夹。") }
+        if !automatic { self.notice(L10n.t("draw.saveFailed")) }
       }
     }
   }
 
   func send(_ obj: Object, testing: Bool = false) {
-    let messages = testing ? [["role": "user", "content": "只回复 OK"]] : obj["messages"] as? [Object]
+    let messages = testing ? [["role": "user", "content": L10n.t("chat.replyOK")]] : obj["messages"] as? [Object]
     guard connection.endpoint != nil, let messages, messages.count <= 20 else {
-      emit("error", ["text": "请先在设置中连接模型。"])
+      emit("error", ["text": L10n.t("chat.notConfigured")])
       return
     }
     let image = obj["image"] as? Bool == true ? screenData : nil
     if obj["image"] as? Bool == true && image == nil {
-      emit("error", ["text": "请重新截取选区。"])
+      emit("error", ["text": L10n.t("chat.reshoot")])
       return
     }
     let c = connection
     let token = modelKeys.token(for: c) ?? ""
     if token.isEmpty && !c.local {
-      if testing { notice("请先配置模型密钥。") } else { emit("error", ["text": "请右键进入设置，补充模型密钥。"]) }
+      if testing { notice(L10n.t("chat.needKeyFirst")) } else { emit("error", ["text": L10n.t("chat.needKeySettings")]) }
       return
     }
     cancelRequest()
@@ -714,9 +731,9 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     if !testing {
       dismiss()
       desktop.act("talk", duration: 5)
-      desktop.say("让我想想…", streaming: true)
+      desktop.say(L10n.t("chat.thinking"), streaming: true)
     } else {
-      notice("正在测试连接…")
+      notice(L10n.t("chat.testing"))
     }
     stream = Task { @MainActor in
       do {
@@ -725,7 +742,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         }
         guard self.chatID == id else { return }
         self.stream = nil
-        if testing { self.notice("连接成功，已收到模型回复。") } else { self.emit("done", ["text": answer]) }
+        if testing { self.notice(L10n.t("chat.testOK")) } else { self.emit("done", ["text": answer]) }
       } catch {
         guard self.chatID == id else { return }
         self.stream = nil
@@ -754,7 +771,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       try proc.run()
       proc.waitUntilExit()
     } catch {
-      notice("无法启动截图。 ")
+      notice(L10n.t("capture.startFailed"))
       return
     }
     let opts =
@@ -767,7 +784,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
       let jpg = NSBitmapImageRep(cgImage: image).representation(
         using: .jpeg, properties: [.compressionFactor: 0.83])
     else {
-      notice("未截取图片。可检查系统录屏权限。 ")
+      notice(L10n.t("capture.none"))
       return
     }
     screenData = "data:image/jpeg;base64," + jpg.base64EncodedString()
@@ -869,7 +886,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
                     go('settings');if(!document.querySelector('[data-action="configure"]')||!main.textContent.includes('密钥在本机加密保存'))throw Error('settings');
                     const art=document.querySelector('#modelArt');if(art.checked)throw Error('art default');
                     art.click();if(!p.modelArt)throw Error('art opt-in');art.click();if(p.modelArt)throw Error('art off');
-                    go('feed');click('snack:小鱼干');return p.food===100;
+                    go('feed');click('snack:fish');return p.food===100;
                   })()
                   """
                 ) { result, error in
@@ -926,7 +943,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
           }
           try Data(contentsOf: art[0]).write(to: URL(fileURLWithPath: ".build/art-check.png"))
           let life = (self.db.load()["lives"] as? [String: Object])?[self.current] ?? [:]
-          let painting = Painting(personality: self.selected.spec.personality, life: life)
+          let painting = Painting(personality: L10n.petPersonality(self.selected), life: life)
           let again = try self.library.draw(self.selected, painting: painting, automatic: true)
           let letter = try String(
             contentsOf: second.appendingPathComponent("Gifts/Letter-\(again.day).txt"),
@@ -934,7 +951,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
           guard !again.created, again.name == art[0].lastPathComponent,
             letter.contains("小猫"), letter.contains(again.name),
             (life["shelf"] as? [String])?.contains(where: {
-              $0.hasPrefix("画作《") && $0.contains("小猫") && letter.contains(String($0.dropFirst(2)))
+              $0.hasPrefix("art:") && $0.contains("小猫") && letter.contains(String($0.dropFirst(4)))
             }) == true,
             painting.subject == .cat, painting.companion == .fish
           else { exit(2) }
@@ -1092,7 +1109,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? Object,
           let current = obj["current"] as? Object
         else {
-          self.notice("天气暂不可用。")
+          self.notice(L10n.t("weather.unavailable"))
           return
         }
         self.emit("weather", current)
@@ -1117,7 +1134,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         syncLife(saved, all: true)
         emit(
           "boot",
-          ["state": saved, "pets": pets.map { $0.info(full: $0.id == current) }, "id": current])
+          ["state": saved, "pets": pets.map { $0.info(full: $0.id == current) }, "id": current, "lang": L10n.lang])
         settings()
         if !agentBacklog.isEmpty {
           emit("agents", ["events": agentBacklog])
@@ -1165,6 +1182,16 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
           desktop.resize(w)
           if desktop.paused { desktop.anchor(window) }
         }
+        if !smoke {
+          let lang = obj["resolvedLang"] as? String ?? (obj["lang"] as? String).map(L10n.resolve)
+          if let lang {
+            let normalized = L10n.normalize(lang)
+            if normalized != L10n.lang {
+              L10n.lang = normalized
+              refreshMenus()
+            }
+          }
+        }
       case "launch":
         if obj["value"] as? Bool == true {
           try SMAppService.mainApp.register()
@@ -1172,7 +1199,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
           try SMAppService.mainApp.unregister()
         }
         settings()
-        if SMAppService.mainApp.status == .requiresApproval { notice("请在系统设置的登录项中批准。") }
+        if SMAppService.mainApp.status == .requiresApproval { notice(L10n.t("launch.approve")) }
       case "sense": sense(obj)
       case "gear":
         desktop.avatar.gear =
@@ -1201,7 +1228,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "预览角色"
+        panel.prompt = L10n.t("panel.preview")
         pending = nil
         if panel.runModal() == .OK, let folder = panel.url {
           let p = try Pack(folder, id: UUID().uuidString)
@@ -1237,7 +1264,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "导出示例到这里"
+        panel.prompt = L10n.t("panel.exportExample")
         if panel.runModal() == .OK, let folder = panel.url {
           let url = folder.appendingPathComponent(
             "Mochi-Example-" + String(UUID().uuidString.prefix(5)))

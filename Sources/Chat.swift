@@ -21,7 +21,7 @@ struct Chat {
     throws -> URLRequest
   {
     guard let url = c.endpoint, messages.last?["role"] as? String == "user" else {
-      throw problem("请检查模型配置和消息。")
+      throw problem(L10n.t("chat.invalidConfig"))
     }
     var req = URLRequest(url: url, timeoutInterval: 60)
     req.httpMethod = "POST"
@@ -40,7 +40,7 @@ struct Chat {
     var system = ""
     for (i, m) in messages.enumerated() {
       guard let role = m["role"] as? String, let text = m["content"] as? String else {
-        throw problem("消息格式错误。")
+        throw problem(L10n.t("chat.badMessage"))
       }
       if role == "system" && [.gemini, .anthropic, .responses].contains(c.format) {
         system = text
@@ -106,19 +106,19 @@ struct Chat {
   }
   static func chunk(_ data: String, _ api: API) throws -> String {
     guard let o = try? JSONSerialization.jsonObject(with: Data(data.utf8)) as? Object else {
-      throw problem("返回内容不是有效 JSON，请核对协议。")
+      throw problem(L10n.t("chat.badJSON"))
     }
     if o["code"] != nil, let message = o["message"] as? String,
       ["unauthorized", "token", "api key", "授权", "认证", "密钥"].contains(
         where: message.lowercased().contains)
     {
-      throw problem("模型认证失败，请右键进入设置，检查 API 密钥。")
+      throw problem(L10n.t("chat.authFailed"))
     }
     let type = o["type"] as? String
     if (o["error"] != nil && !(o["error"] is NSNull)) || type == "response.failed"
       || type == "error"
     {
-      throw problem("模型返回错误，请核对密钥、模型名和图片支持。")
+      throw problem(L10n.t("chat.modelError"))
     }
     func parts(_ value: Any?) -> String {
       (value as? [Object] ?? []).compactMap {
@@ -148,8 +148,8 @@ struct Chat {
     let (stream, response) = try await session.bytes(for: req)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
     guard status == 200 else {
-      let reason = [401: "请在设置里填写或更新密钥。", 403: "请检查模型权限。", 404: "请检查基础地址和模型名。", 429: "请求过多，请稍后重试。"]
-      throw problem("HTTP \(status) · " + (reason[status] ?? "请核对协议和模型设置。"))
+      let reason = [401: L10n.t("chat.http.401"), 403: L10n.t("chat.http.403"), 404: L10n.t("chat.http.404"), 429: L10n.t("chat.http.429")]
+      throw problem("HTTP \(status) · " + (reason[status] ?? L10n.t("chat.http.other")))
     }
     var text = ""
     var json = ""
@@ -158,7 +158,7 @@ struct Chat {
     for try await line in stream.lines {
       try Task.checkCancellation()
       bytes += line.utf8.count
-      guard bytes <= 4_194_304 else { throw problem("模型返回内容过长。") }
+      guard bytes <= 4_194_304 else { throw problem(L10n.t("chat.tooLong")) }
       let payload: String
       if line.hasPrefix("data:") {
         payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
@@ -175,16 +175,16 @@ struct Chat {
       let delta = try chunk(payload, connection.format)
       if delta.isEmpty { continue }
       text += delta
-      guard text.utf8.count <= 65536 else { throw problem("模型返回内容过长。") }
+      guard text.utf8.count <= 65536 else { throw problem(L10n.t("chat.tooLong")) }
       if Date().timeIntervalSince(last) > 0.08 {
         last = Date()
         await onText(text)
       }
     }
     if text.isEmpty && !json.isEmpty { text = try chunk(json, connection.format) }
-    guard text.utf8.count <= 65536 else { throw problem("模型返回内容过长。") }
+    guard text.utf8.count <= 65536 else { throw problem(L10n.t("chat.tooLong")) }
     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-      throw problem("没有收到正文，请核对协议或模型输出限制。")
+      throw problem(L10n.t("chat.empty"))
     }
     return text
   }

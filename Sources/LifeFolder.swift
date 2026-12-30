@@ -13,7 +13,7 @@ final class LifeFolder {
     }
     let attrs = try files.attributesOfItem(atPath: url.path)
     guard attrs[.type] as? FileAttributeType == .typeDirectory else {
-      throw problem("生活目录不能是链接或普通文件。")
+      throw problem(L10n.t("life.badDirectory"))
     }
     return url
   }
@@ -24,7 +24,7 @@ final class LifeFolder {
     case "star": name = "Star"
     case "cat": name = "Cat"
     default:
-      guard let id = UUID(uuidString: pet.id) else { throw problem("未知角色。") }
+      guard let id = UUID(uuidString: pet.id) else { throw problem(L10n.t("life.unknownPet")) }
       name = "Custom-" + id.uuidString
     }
     return try directory(directory(root).appendingPathComponent(name))
@@ -56,7 +56,7 @@ final class LifeFolder {
       ["d", "h", "body"].compactMap { entry[$0] as? String }.joined(separator: "  ")
     }.joined(separator: "\n")
     let chat = history.map { row in
-      let speaker = row["role"] as? String == "user" ? "我" : pet.spec.name
+      let speaker = row["role"] as? String == "user" ? L10n.t("life.speakerMe") : L10n.petName(pet)
       return speaker + "：" + (row["content"] as? String ?? "")
     }.joined(separator: "\n\n")
     try sync(Data(diary.utf8), to: section("Diary").appendingPathComponent("entries.txt"))
@@ -68,7 +68,7 @@ final class LifeFolder {
     let gifts = try section("Gifts")
     let welcome = gifts.appendingPathComponent("Welcome.txt")
     if !files.fileExists(atPath: welcome.path) {
-      let note = "给你：\n\n我在桌角安了个家。你忙你的，我画我的。\n等你有空，就来这里拆信吧。\n\n—— \(pet.spec.name)\n"
+      let note = L10n.t("life.welcome", ["name": L10n.petName(pet)])
       try Data(note.utf8).write(to: welcome, options: .withoutOverwriting)
     }
   }
@@ -94,22 +94,16 @@ final class LifeFolder {
     let suffix = automatic ? "" : "-" + UUID().uuidString.prefix(8)
     let name = "Sketch-\(day)\(suffix).png"
     let target = artwork.appendingPathComponent(name)
-    try painting.png(author: pet.spec.name, day: day).write(
+    try painting.png(author: L10n.petName(pet), day: day).write(
       to: target, options: .withoutOverwriting)
     let letter = gifts.appendingPathComponent("Letter-\(day).txt")
     if !files.fileExists(atPath: letter.path) {
-      let text = """
-        \(day)
-
-        给你：
-
-        这张画叫《\(painting.title)》。\(painting.note)
-
-        画放在 Artwork/\(name) 了。
-
-        —— \(pet.spec.name)
-
-        """
+      let text = L10n.t(
+        "life.letter",
+        [
+          "day": day, "title": painting.title, "note": painting.note, "name": name,
+          "author": L10n.petName(pet),
+        ])
       try Data(text.utf8).write(to: letter, options: .withoutOverwriting)
     }
     return (name, day, true)

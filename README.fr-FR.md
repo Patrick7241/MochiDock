@@ -10,7 +10,7 @@ Deux personnages sont livrés avec lui : **Patrick Star** (派大星) et **Malt
 
 **macOS 14+ · Fonctionne sans aucun réseau · Tout reste sur votre Mac**
 
-*L'interface de l'application elle-même est encore en chinois — seule cette documentation est traduite.*
+*L'interface de l'application elle-même est disponible dans les 10 langues de cette documentation, suit la langue de votre Mac et peut être changée dans les réglages.*
 
 ## Confiez l'installation à votre agent
 
@@ -22,7 +22,7 @@ Une fois lancé, il n'y a exactement deux choses à l'écran : le personnage da
 
 | Menu d'interaction | L'état d'esprit du personnage | Jeux |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu.png" alt="Menu d'interaction : discussion, nourrir, jeux, tâches d'agent, statut, souvenirs, journal, changer de personnage, réglages" width="310"> | <img src="docs/screenshots/status.png" alt="Humeur, énergie, rassasiement, curiosité, complicité et ennui, plus dormir, danser, lire et dessiner" width="310"> | <img src="docs/screenshots/games.png" alt="Pierre-feuille-ciseaux, pêche en baie, gomoku, attrape-pièces, haies sur le bureau, jeu de cache-cache, course à la souris, boutique de friandises" width="310"> |
+| <img src="docs/screenshots/fr-FR/menu.png" alt="Menu d'interaction : discussion, nourrir, jeux, tâches d'agent, statut, souvenirs, journal, changer de personnage, réglages" width="310"> | <img src="docs/screenshots/fr-FR/status.png" alt="Humeur, énergie, rassasiement, curiosité, complicité et ennui, plus dormir, danser, lire et dessiner" width="310"> | <img src="docs/screenshots/fr-FR/games.png" alt="Pierre-feuille-ciseaux, pêche en baie, gomoku, attrape-pièces, haies sur le bureau, jeu de cache-cache, course à la souris, boutique de friandises" width="310"> |
 
 Ces captures proviennent d'une version de test isolée. Sur un bureau normal, vous ne voyez que le personnage lui-même.
 
@@ -60,7 +60,7 @@ Dites « Souviens-toi : j'aime les jardins », puis clic droit → Statut (�
 
 | Se souvient « jardins, hamburg », de très bonne humeur | Se souvient « pluie, rêverie », le moral bas |
 | :---: | :---: |
-| <img src="docs/artwork/garden.png" alt="Tableau de Patrick « Le jardin qui danse » : des collines chaudes avec des fleurs et un hamburger" width="360"> | <img src="docs/artwork/rainy.png" alt="Tableau de Patrick « La pluie regrette les rêves » : des nuages de pluie bleu profond et des lignes en boucles" width="360"> |
+| <img src="docs/artwork/fr-FR/garden.png" alt="Tableau de Patrick « Le jardin qui danse » : des collines chaudes avec des fleurs et un hamburger" width="360"> | <img src="docs/artwork/fr-FR/rainy.png" alt="Tableau de Patrick « La pluie regrette les rêves » : des nuages de pluie bleu profond et des lignes en boucles" width="360"> |
 
 Le même souvenir selon une humeur différente donne un autre sujet, une autre palette et un autre trait : l'humeur réchauffe ou refroidit les couleurs, l'énergie change le tremblé des lignes et la densité de l'image, et un souvenir qu'il n'arrive pas à situer devient des boucles abstraites. Son journal note le titre, comment le tableau a été fait, et ce qu'il ressentait sur le moment.
 
@@ -112,7 +112,7 @@ Les clés restent sur ce Mac, stockées séparément par protocole et par hôte.
 - **Les traces restent locales.** Les conversations, les souvenirs et l'état n'existent que sur votre Mac. Rien n'est téléversé, suivi ni synchronisé.
 - **Il ne fouille pas votre écran.** L'outil de capture d'écran du système ne s'exécute que lorsque vous choisissez « Capture » (选区) dans la zone de saisie ; vous prévisualisez l'image avant qu'elle soit envoyée, et fermer la zone de saisie la jette. Les images ne sont jamais écrites dans l'historique de discussion. « Portrait » (留影) ne note que la pose du personnage et l'heure — il ne capture pas votre bureau.
 - **Ce qui part vers le modèle.** La fiche et l'état du personnage, l'heure, jusqu'aux 5 derniers tours de conversation, 12 souvenirs explicites, et toute image que vous joignez vous-même. Le modèle ne peut rien exécuter sur votre machine. Vous pouvez vider la conversation et supprimer les souvenirs séparément avant de changer de fournisseur.
-- **Désactivé par défaut.** La détection du nom de l'application au premier plan, de la batterie et de la météo sont toutes désactivées tant que vous ne les activez pas. Avec la météo activée, la latitude et la longitude que vous avez saisies sont envoyées à Open-Meteo une fois par heure. La dictée utilise le moteur de reconnaissance chinoise intégré et a besoin de votre autorisation.
+- **Désactivé par défaut.** La détection du nom de l'application au premier plan, de la batterie et de la météo sont toutes désactivées tant que vous ne les activez pas. Avec la météo activée, la latitude et la longitude que vous avez saisies sont envoyées à Open-Meteo une fois par heure. La dictée utilise le moteur de reconnaissance système correspondant à la langue actuelle de l'interface et a besoin de votre autorisation.
 
 ## Changer de personnage, ou amener le vôtre
 

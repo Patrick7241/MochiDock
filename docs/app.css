@@ -31,3 +31,4 @@ main.compose{padding:10px}#input{font-size:14px;display:block;border:none;paddin
 .agents .row{padding:6px 0;border-top:1px dashed var(--edge);margin:0}
 .agents .row:first-child{border-top:0}
 button[disabled]{opacity:.6}
+.tiles button{hyphens:auto}

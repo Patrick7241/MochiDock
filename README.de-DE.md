@@ -10,7 +10,7 @@ Zwei Charaktere sind dabei: **Patrick Star** (派大星) und **Malt** (麦芽), 
 
 **macOS 14+ · Funktioniert völlig ohne Netzwerk · Alles bleibt auf Ihrem Mac**
 
-*Die Oberfläche der App selbst ist derzeit auf Chinesisch — nur diese Dokumentation ist übersetzt.*
+*Die Oberfläche der App selbst gibt es in allen 10 Sprachen dieser Dokumentation; sie folgt der Sprache Ihres Macs und lässt sich in den Einstellungen ändern.*
 
 ## Lassen Sie Ihren Agenten die Einrichtung übernehmen
 
@@ -22,7 +22,7 @@ Nach dem Start gibt es auf dem Bildschirm genau zwei Dinge: den Charakter in der
 
 | Interaktionsmenü | Wie es dem Charakter geht | Spiele |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu.png" alt="Interaktionsmenü: Chat, Füttern, Spiele, Agent-Aufgaben, Status, Erinnerungen, Tagebuch, Charakter wechseln, Einstellungen" width="310"> | <img src="docs/screenshots/status.png" alt="Stimmung, Energie, Sättigung, Neugier, Nähe und Langeweile, dazu Schlafen, Tanzen, Lesen und Malen" width="310"> | <img src="docs/screenshots/games.png" alt="Schere Stein Papier, Angeln in der Bucht, Gomoku, Münzen fangen, Schreibtisch-Hürdenlauf, Verstecken, Mausjagd, Imbissbude" width="310"> |
+| <img src="docs/screenshots/de-DE/menu.png" alt="Interaktionsmenü: Chat, Füttern, Spiele, Agent-Aufgaben, Status, Erinnerungen, Tagebuch, Charakter wechseln, Einstellungen" width="310"> | <img src="docs/screenshots/de-DE/status.png" alt="Stimmung, Energie, Sättigung, Neugier, Nähe und Langeweile, dazu Schlafen, Tanzen, Lesen und Malen" width="310"> | <img src="docs/screenshots/de-DE/games.png" alt="Schere Stein Papier, Angeln in der Bucht, Gomoku, Münzen fangen, Schreibtisch-Hürdenlauf, Verstecken, Mausjagd, Imbissbude" width="310"> |
 
 Diese Aufnahmen stammen von einem isolierten Test-Build. Auf einem normalen Schreibtisch sehen Sie ausschließlich den Charakter selbst.
 
@@ -60,7 +60,7 @@ Sagen Sie „Merke dir: Ich mag Gärten“, dann Rechtsklick → Status (状态)
 
 | Erinnert sich an „Gärten, Burger“, bester Laune | Erinnert sich an „Regen, Tagträumerei“, gedrückter Stimmung |
 | :---: | :---: |
-| <img src="docs/artwork/garden.png" alt="Patricks Bild ‚Tanzender Garten‘: warme Hügel mit Blumen und einem Burger" width="360"> | <img src="docs/artwork/rainy.png" alt="Patricks Bild ‚Regen vermisst die Träume‘: tiefblaue Regenwolken und kreisende Linien" width="360"> |
+| <img src="docs/artwork/de-DE/garden.png" alt="Patricks Bild ‚Tanzender Garten‘: warme Hügel mit Blumen und einem Burger" width="360"> | <img src="docs/artwork/de-DE/rainy.png" alt="Patricks Bild ‚Regen vermisst die Träume‘: tiefblaue Regenwolken und kreisende Linien" width="360"> |
 
 Dieselbe Erinnerung in einer anderen Stimmung ergibt ein anderes Motiv, eine andere Palette und einen anderen Strich: die Stimmung verschiebt die Farben ins Warme oder Kalte, die Energie verändert, wie zitternd die Linien sind und wie voll das Bild wird, und eine Erinnerung, die er nicht einordnen kann, wird zu abstrakten Schleifen. Sein Tagebuch notiert den Titel, wie das Bild entstanden ist, und wie er sich in dem Moment fühlte.
 
@@ -112,7 +112,7 @@ Schlüssel bleiben auf diesem Mac, getrennt nach Protokoll und Host gespeichert.
 - **Aufzeichnungen bleiben lokal.** Unterhaltungen, Erinnerungen und Zustand existieren nur auf Ihrem Mac. Nichts wird hochgeladen, überwacht oder synchronisiert.
 - **Er schaut nicht auf Ihren Bildschirm.** Das Bildschirmfoto-Werkzeug des Systems läuft nur, wenn Sie im Eingabefeld „Aufnahme“ (选区) wählen; Sie betrachten die Vorschau, bevor das Bild gesendet wird, und das Schließen des Eingabefelds verwirft es. Bilder werden niemals in den Chat-Verlauf geschrieben. „Porträt“ (留影) notiert nur die Pose des Charakters und die Zeit — es erfasst Ihren Schreibtisch nicht.
 - **Was an das Modell geht.** Charakterprofil und Zustand, die Uhrzeit, bis zu den letzten 5 Gesprächsrunden, 12 explizite Erinnerungen und jedes Bild, das Sie selbst anhängen. Das Modell kann auf Ihrem Rechner nichts ausführen. Sie können die Unterhaltung leeren und die Erinnerungen getrennt löschen, bevor Sie den Anbieter wechseln.
-- **Standardmäßig aus.** Das Erfassen des vorderen App-Namens, des Akkus und des Wetters ist alles aus, außer Sie schalten es ein. Bei eingeschaltetem Wetter werden die von Ihnen eingegebenen Längen- und Breitengrade einmal pro Stunde an Open-Meteo gesendet. Diktat nutzt die eingebaute chinesische Erkennung und braucht Ihre Berechtigung.
+- **Standardmäßig aus.** Das Erfassen des vorderen App-Namens, des Akkus und des Wetters ist alles aus, außer Sie schalten es ein. Bei eingeschaltetem Wetter werden die von Ihnen eingegebenen Längen- und Breitengrade einmal pro Stunde an Open-Meteo gesendet. Diktat nutzt die Systemerkennung für die aktuelle Oberflächensprache und braucht Ihre Berechtigung.
 
 ## Charakter wechseln, oder einen eigenen mitbringen
 

@@ -10,7 +10,7 @@ Two characters ship with it: **Patrick Star** and **Malt** (麦芽), an orange t
 
 **macOS 14+ · Works with no network at all · Everything stays on your Mac**
 
-*The app's own interface is currently in Chinese — only this documentation is translated.*
+*The app's own interface supports the same 10 languages as this README, follows your Mac's language, and can be changed in Settings.*
 
 ## Let your agent set it up
 
@@ -22,7 +22,7 @@ After you launch it, there are exactly two things on screen: the character in th
 
 | Interaction menu | How the character feels | Games |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/menu.png" alt="Interaction menu: chat, snacks, games, agent tasks, status, memories, diary, switch character, settings" width="310"> | <img src="docs/screenshots/status.png" alt="Mood, energy, fullness, curiosity, closeness and boredom, plus sleep, dance, read and draw" width="310"> | <img src="docs/screenshots/games.png" alt="Rock paper scissors, bay fishing, gomoku, coin catching, desktop hurdles, hide and seek, mouse chase, snack shop" width="310"> |
+| <img src="docs/screenshots/en/menu.png" alt="Interaction menu: chat, snacks, games, agent tasks, status, memories, diary, switch character, settings" width="310"> | <img src="docs/screenshots/en/status.png" alt="Mood, energy, fullness, curiosity, closeness and boredom, plus sleep, dance, read and draw" width="310"> | <img src="docs/screenshots/en/games.png" alt="Rock paper scissors, bay fishing, gomoku, coin catching, desktop hurdles, hide and seek, mouse chase, snack shop" width="310"> |
 
 These shots come from an isolated test build. On a normal desktop you only ever see the character itself.
 
@@ -60,7 +60,7 @@ Say "Remember: I like gardens", then right-click → Status → Draw, and open t
 
 | Remembers "gardens, burgers", in a great mood | Remembers "rain, daydreaming", feeling low |
 | :---: | :---: |
-| <img src="docs/artwork/garden.png" alt="Patrick's painting Dancing Garden: warm hills with flowers and a burger" width="360"> | <img src="docs/artwork/rainy.png" alt="Patrick's painting Rain Missing Dreams: deep blue rain clouds and looping lines" width="360"> |
+| <img src="docs/artwork/en/garden.png" alt="Patrick's painting Dancing Garden: warm hills with flowers and a burger" width="360"> | <img src="docs/artwork/en/rainy.png" alt="Patrick's painting Rain Missing Dreams: deep blue rain clouds and looping lines" width="360"> |
 
 The same memory in a different mood gives a different subject, palette and line: mood shifts the colours warm or cool, energy changes how shaky the lines are and how crowded the picture gets, and a memory it cannot place turns into abstract loops. Its diary records the title, how it was made, and how it felt at the time.
 
@@ -112,7 +112,7 @@ Keys stay on this Mac, stored separately per protocol and host. Leaving the fiel
 - **Records stay local.** Conversations, memories and state live only on your Mac. Nothing is uploaded, tracked or synced.
 - **It does not peek at your screen.** The system screenshot tool runs only when you choose "Capture" in the input box; you preview the image before it is sent, and closing the input box discards it. Images are never written into the chat history. "Portrait" logs only the character's pose and the time — it does not capture your desktop.
 - **What goes to the model.** Character profile and state, the time, up to the last 5 turns of conversation, 12 explicit memories, and any image you attach yourself. The model cannot run anything on your machine. You can clear the conversation and delete memories separately before switching providers.
-- **Off by default.** Sensing the front app name, battery, and weather are all off unless you turn them on. With weather enabled, the latitude and longitude you typed are sent to Open-Meteo once an hour. Dictation uses the built-in Chinese recognizer and needs your permission.
+- **Off by default.** Sensing the front app name, battery, and weather are all off unless you turn them on. With weather enabled, the latitude and longitude you typed are sent to Open-Meteo once an hour. Dictation uses the system recognizer for the current interface language and needs your permission.
 
 ## Switch characters, or bring your own
 

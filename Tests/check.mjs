@@ -23,7 +23,7 @@ for(let i=0;i<100;i++){
 console.log('Life and stationary activities OK');
 runNotifyChecks();
 mkdirSync('.build',{recursive:true});
-execFileSync('swiftc',['-swift-version','5','Sources/Data.swift','Sources/Chat.swift','Sources/Brush.swift','Sources/Painting.swift','Sources/LifeFolder.swift','Sources/Agents.swift','Tests/Protocols.swift','-o','.build/checks'],{stdio:'inherit'});
+execFileSync('swiftc',['-swift-version','5','Sources/Data.swift','Sources/L10n.swift','Sources/Chat.swift','Sources/Brush.swift','Sources/Painting.swift','Sources/LifeFolder.swift','Sources/Agents.swift','Tests/Protocols.swift','-o','.build/checks'],{stdio:'inherit'});
 const server=createServer(async(req,res)=>{
   const [,mode,...rest]=req.url.split('/');const path=rest.join('/');
   if(mode==='redirect'){res.writeHead(302,{Location:'/never'});return res.end()}

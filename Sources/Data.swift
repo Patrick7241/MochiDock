@@ -29,7 +29,7 @@ struct Pack {
   var id: String, spec: Spec, frames: [String: [Data]] = [:]
   init(_ directory: URL, id: String) throws {
     self.id = id
-    let err = problem("请选择包含 pet.json、idle.png 的角色文件夹，不能使用链接。")
+    let err = problem(L10n.t("pack.choose"))
     guard !(try directory.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink ?? true)
     else { throw err }
     func file(_ name: String, _ max: Int) throws -> Data {
@@ -46,7 +46,7 @@ struct Pack {
     guard spec.version == 1, (1...24).contains(spec.name.count),
       !spec.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
       spec.personality.count <= 500, (1...20).contains(spec.fps ?? 8)
-    else { throw problem("版本需为 1，名字 1–24 字，性格不超过 500 字，fps 为 1–20。") }
+    else { throw problem(L10n.t("pack.specInvalid")) }
     var total = 0
     var pixels = 0
     for action in actions {
@@ -62,7 +62,7 @@ struct Pack {
           let h = props[kCGImagePropertyPixelHeight] as? Int, (16...1024).contains(w),
           (16...1024).contains(h), pixels + w * h <= 20_000_000,
           CGImageSourceCreateImageAtIndex(src, 0, nil) != nil
-        else { throw problem("\(name) 须为 16–1024 px 静态 PNG；单张 ≤2 MiB，总计 ≤16 MiB、2000 万像素。") }
+        else { throw problem(L10n.t("pack.frameInvalid", ["name": name])) }
         pixels += w * h
         frames[action, default: []].append(data)
       }
@@ -71,7 +71,7 @@ struct Pack {
   }
   static func name(_ key: String, _ i: Int) -> String { key + (i == 1 ? "" : "-\(i)") + ".png" }
   func write(_ dir: URL) throws {
-    guard !files.fileExists(atPath: dir.path) else { throw problem("目标文件夹已存在。") }
+    guard !files.fileExists(atPath: dir.path) else { throw problem(L10n.t("pack.exists")) }
     try files.createDirectory(at: dir, withIntermediateDirectories: false)
     do {
       try JSONEncoder().encode(spec).write(to: dir.appendingPathComponent("pet.json"))
@@ -104,7 +104,7 @@ final class Store {
         db,
         "PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY, json TEXT NOT NULL)",
         nil, nil, nil) == SQLITE_OK
-    else { throw problem("无法打开本地数据库") }
+    else { throw problem(L10n.t("store.openFailed")) }
   }
   deinit { sqlite3_close(db) }
   func load() -> Object {
@@ -126,7 +126,7 @@ final class Store {
         q, 1, String(decoding: data, as: UTF8.self), -1,
         unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK,
       sqlite3_step(q) == SQLITE_DONE
-    else { throw problem("保存失败，请检查可用空间。") }
+    else { throw problem(L10n.t("store.saveFailed")) }
   }
 }
 struct Connection: Codable {
@@ -179,14 +179,14 @@ struct LocalModelKeys {
     let info = try files.attributesOfItem(atPath: folder.path)
     guard info[.type] as? FileAttributeType == .typeDirectory,
       info[.ownerAccountID] as? Int == Int(getuid()), info[.posixPermissions] as? Int == 0o700
-    else { throw problem("请检查本机密钥目录权限。") }
+    else { throw problem(L10n.t("keys.dirPerm")) }
   }
 
   private func readPrivate(_ file: URL) throws -> Data {
     let info = try files.attributesOfItem(atPath: file.path)
     guard info[.type] as? FileAttributeType == .typeRegular,
       info[.ownerAccountID] as? Int == Int(getuid()), info[.posixPermissions] as? Int == 0o600
-    else { throw problem("请检查本机密钥文件权限。") }
+    else { throw problem(L10n.t("keys.filePerm")) }
     return try Data(contentsOf: file)
   }
 
@@ -197,7 +197,7 @@ struct LocalModelKeys {
       try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyFile.path)
     }
     let data = try readPrivate(keyFile)
-    guard data.count == 32 else { throw problem("本机加密文件无效。") }
+    guard data.count == 32 else { throw problem(L10n.t("keys.invalid")) }
     return SymmetricKey(data: data)
   }
 
@@ -215,13 +215,13 @@ struct LocalModelKeys {
   }
 
   func save(_ connection: Connection, token: String) throws {
-    guard connection.endpoint != nil else { throw problem("请检查基础地址与模型名称。仅本机可使用 HTTP。") }
+    guard connection.endpoint != nil else { throw problem(L10n.t("keys.endpoint")) }
     if !token.isEmpty {
       try ensurePrivate(directory)
       try ensurePrivate(keyDirectory)
       let box = try AES.GCM.seal(
         Data(token.utf8), using: localKey(create: true), authenticating: connection.account)
-      guard let data = box.combined else { throw problem("无法加密模型密钥。") }
+      guard let data = box.combined else { throw problem(L10n.t("keys.encryptFailed")) }
       let file = file(for: connection)
       try data.write(to: file, options: .atomic)
       try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
@@ -234,7 +234,7 @@ struct LocalModelKeys {
     let file = file(for: connection)
     guard files.fileExists(atPath: file.path) else { return }
     try ensurePrivate(directory)
-    guard unlink(file.path) == 0 else { throw problem("无法移除当前连接的本机密钥。") }
+    guard unlink(file.path) == 0 else { throw problem(L10n.t("keys.removeFailed")) }
   }
 }
 
