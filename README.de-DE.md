@@ -12,6 +12,10 @@ Zwei Charaktere sind dabei: **Patrick Star** (派大星) und **Malt** (麦芽), 
 
 *Die Oberfläche der App selbst ist derzeit auf Chinesisch — nur diese Dokumentation ist übersetzt.*
 
+## Lassen Sie Ihren Agenten die Einrichtung übernehmen
+
+Senden Sie diese Skill-Datei an Ihren Coding-Agenten oder lassen Sie ihn [skills/mochidock-agent-setup/SKILL.md](skills/mochidock-agent-setup/SKILL.md) im Repository lesen, und lassen Sie MochiDock damit einrichten. Der Agent fragt zuerst, welche Agenten Sie verbinden möchten, lädt dann das Projekt herunter, baut und startet die App, richtet nur die ausgewählten Agenten ein und prüft, ob alles funktioniert.
+
 ## Alles, was Sie auf dem Schreibtisch bekommen
 
 Nach dem Start gibt es auf dem Bildschirm genau zwei Dinge: den Charakter in der Ecke und einen kleinen Pfotenabdruck in der Menüleiste. Kein dauerhaftes Fenster, kein Chatfeld, nichts, das auf Ihrem Arbeitsbereich liegt. Panels erscheinen, wenn Sie sie verlangen, und verschwinden, wenn Sie woanders klicken oder Esc drücken.

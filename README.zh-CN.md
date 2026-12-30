@@ -10,6 +10,10 @@
 
 **macOS 14+ · 不联网也能用 · 记录只留在你自己的 Mac 上**
 
+## 让 Agent 帮你一键部署
+
+把 [skills/mochidock-agent-setup/SKILL.md](skills/mochidock-agent-setup/SKILL.md) 直接发给你的编程 Agent，或让它读取仓库里的这个文件，并让它帮你部署 MochiDock。它会先问你要接入哪些 Agent，再自动下载项目、构建并打开应用、只配置你选中的 Agent，最后验证是否生效。
+
 ## 桌面上只有它
 
 启动之后，你在桌面上只会看到两样东西：角落里的角色，和菜单栏的一枚爪印。没有常驻窗口，没有聊天框，不会挡住你的工作区。面板按需出现，点别处或按 Esc 就收起。

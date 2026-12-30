@@ -12,6 +12,10 @@ Vêm dois personagens juntos: **Patrick Star (派大星)** e **Malt (麦芽)**, 
 
 *A interface do próprio app ainda está em chinês — só esta documentação está traduzida.*
 
+## Deixe seu agente fazer a instalação
+
+Envie este skill ao seu agente de código, ou peça que ele leia [skills/mochidock-agent-setup/SKILL.md](skills/mochidock-agent-setup/SKILL.md) no repositório, e encarregue-o de instalar o MochiDock. O agente pergunta primeiro quais agentes você quer conectar e depois baixa, compila e abre o app, configura só os agentes escolhidos e verifica se tudo funciona.
+
 ## Tudo o que você tem na área de trabalho
 
 Depois de abrir, há exatamente duas coisas na tela: o personagem no canto e uma pequena pegada de patinha na barra de menus. Sem janela fixa, sem caixa de chat, nada em cima do seu espaço de trabalho. Os painéis aparecem quando você pede e somem quando você clica fora ou aperta Esc.
