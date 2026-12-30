@@ -64,20 +64,21 @@ Por padrão tudo é pintado na sua máquina — não há rede e não é um model
 
 ## Trabalhe com seus agentes de código (opcional)
 
-O MochiDock avisa quando Claude Code, Codex, Siada ou Hermes termina uma tarefa ou espera sua confirmação — e você pode responder direto pelo personagem. Abra o menu → Configurações → Notificações de agentes e clique em Conectar, ou rode `mochi-notify setup` em `bin/`. O agente mantém a própria janela e interface.
+O MochiDock avisa quando Claude Code, Codex, Qoder ou Hermes termina uma tarefa ou espera sua confirmação — e você pode responder direto pelo personagem. Abra o menu → Configurações → Notificações de agentes e clique em Conectar, ou rode `mochi-notify setup` em `bin/`. O agente mantém a própria janela e interface.
 
 | Agente | O que o personagem avisa | Responder pelo personagem |
 | --- | --- | --- |
 | Claude Code | Turnos concluídos e pedidos de permissão | Sim — continua a mesma sessão |
 | Codex | Turnos concluídos via `notify` | Não — continue no terminal |
-| Siada | Turnos concluídos e erros via hooks do plugin | Sim — continua a sessão mais recente |
+| Qoder | Turnos concluídos e pedidos de permissão via hooks do app de desktop | Não — continue no Qoder |
 | Hermes | Cada turno concluído via hook do plugin | Sim — continua aquela sessão |
 
 Se vários agentes terminarem juntos, os avisos são agrupados, falados um após o outro em ritmo calmo e contados na patinha da barra de menus até você lê-los em Tarefas de agentes. As respostas usam a CLI de cada agente sem abrir sua interface; tarefas que pedem permissão interativa é melhor terminar no terminal.
 
 - Tudo fica local: os avisos caem em `~/Library/Application Support/MochiDock/Inbox/` (0700), são lidos uma vez e apagados, e nunca saem do seu Mac.
-- Conectar adiciona o hook do MochiDock à configuração do agente (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.siada-cli/plugins`, `~/.hermes/plugins`). Os arquivos do Claude Code e do Codex são copiados uma vez para `*.bak-mochidock`; Desconectar remove só as entradas do MochiDock.
+- Conectar adiciona o hook do MochiDock à configuração do agente (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.qoder/settings.json`, `~/.hermes/plugins`). Os arquivos do Claude Code, do Codex e do Qoder são copiados uma vez para `*.bak-mochidock`; Desconectar remove só as entradas do MochiDock.
 - O Codex precisa de uma versão que leia `notify`; ele só avisa turnos concluídos e ainda não aceita respostas pelo personagem.
+- O Qoder usa os hooks do Qoder Desktop e só avisa; respostas pelo personagem ainda não são aceitas.
 
 ## Onde ele mora
 

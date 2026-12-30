@@ -64,20 +64,21 @@ Everything is painted on your machine by default — no network, and it is not a
 
 ## Team up with your coding agents (optional)
 
-MochiDock can tell you when Claude Code, Codex, Siada or Hermes finishes a task or waits for your confirmation — and you can answer right from the pet. Open the menu → Settings → Agent notifications and click Connect, or run `mochi-notify setup` from `bin/`. The agent keeps its own window and interface.
+MochiDock can tell you when Claude Code, Codex, Qoder or Hermes finishes a task or waits for your confirmation — and you can answer right from the pet. Open the menu → Settings → Agent notifications and click Connect, or run `mochi-notify setup` from `bin/`. The agent keeps its own window and interface.
 
 | Agent | What the pet reports | Reply from the pet |
 | --- | --- | --- |
 | Claude Code | Finished turns and permission prompts | Yes — continues the same session |
 | Codex | Finished turns through `notify` | No — continue in the terminal |
-| Siada | Finished turns and errors through plugin hooks | Yes — continues the latest session |
+| Qoder | Finished turns and permission prompts through desktop hooks | No — continue in Qoder |
 | Hermes | Every completed turn through a plugin hook | Yes — continues that session |
 
 If several agents finish together, their news is merged, spoken one after another at a calm pace, and counted on the paw print in the menu bar until you read it under Agent tasks. Replies go through each agent's own CLI and keep clear of its interface; tasks that need interactive permission prompts are best finished in the terminal.
 
 - Everything stays local: reports land in `~/Library/Application Support/MochiDock/Inbox/` (0700), are read once and deleted, and never leave your Mac.
-- Connect adds MochiDock's hook to the agent's own config (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.siada-cli/plugins`, `~/.hermes/plugins`). The Claude Code and Codex files are backed up once as `*.bak-mochidock`; Disconnect removes only MochiDock's entries.
+- Connect adds MochiDock's hook to the agent's own config (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.qoder/settings.json`, `~/.hermes/plugins`). The Claude Code, Codex and Qoder files are backed up once as `*.bak-mochidock`; Disconnect removes only MochiDock's entries.
 - Codex support needs a Codex build that reads `notify`; it can report finished turns only, not take replies from the pet.
+- Qoder support uses Qoder Desktop hooks and only notifies; replying from the pet is not supported yet.
 
 ## Where it lives
 

@@ -64,20 +64,21 @@ Mac の画面の隅にすんでいる小さな相棒です。同じ場所にい�
 
 ## コーディング Agent とつながる（任意）
 
-Claude Code、Codex、Siada、Hermes がタスクを終えたときや確認待ちのとき、MochiDock が知らせてくれます。デスクトップのペットにそのまま返事もできます。メニュー → 設定 → Agent 通知 を開いて「接入」を押すか、`bin/` で `mochi-notify setup` を実行してください。Agent 本来のウィンドウや画面はそのままです。
+Claude Code、Codex、Qoder、Hermes がタスクを終えたときや確認待ちのとき、MochiDock が知らせてくれます。デスクトップのペットにそのまま返事もできます。メニュー → 設定 → Agent 通知 を開いて「接入」を押すか、`bin/` で `mochi-notify setup` を実行してください。Agent 本来のウィンドウや画面はそのままです。
 
 | Agent | ペットが知らせること | ペットから返信 |
 | --- | --- | --- |
 | Claude Code | ターンの完了と権限の確認待ち | できる——同じセッションを続ける |
 | Codex | `notify` によるターン完了 | できない——ターミナルで続けてください |
-| Siada | プラグインの hooks による完了とエラー | できる——直近のセッションを続ける |
+| Qoder | デスクトップ版の hooks によるターン完了と権限確認待ち | できない——Qoder で続けてください |
 | Hermes | プラグインの hook による完了したターン | できる——そのセッションを続ける |
 
 複数の Agent が同時に終わったときは、知らせをまとめて穏やかな間隔で順番に話し、メニューバーの肉球に未読数を表示します（Agent 任务 を開くまで）。返信は各 Agent の CLI を画面なしで続けるので、Agent の画面には手を触れません。権限の確認が必要なタスクはターミナルで仕上げるのが安心です。
 
 - すべてローカル：通知は `~/Library/Application Support/MochiDock/Inbox/`（0700）に置かれ、一度読んだら削除され、どこにも送られません。
-- 「接入」は MochiDock の hook を各 Agent の設定（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.siada-cli/plugins`、`~/.hermes/plugins`）に書き込みます。Claude Code と Codex の設定は `*.bak-mochidock` に一度だけバックアップされ、「取消接入」では MochiDock の項目だけを消します。
+- 「接入」は MochiDock の hook を各 Agent の設定（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.qoder/settings.json`、`~/.hermes/plugins`）に書き込みます。Claude Code、Codex、Qoder の設定は `*.bak-mochidock` に一度だけバックアップされ、「取消接入」では MochiDock の項目だけを消します。
 - Codex は `notify` に対応したビルドが必要で、通知のみ。ペットからの返信にはまだ対応していません。
+- Qoder は Qoder デスクトップ版の hooks で通知し、ペットからの返信にはまだ対応していません。
 
 ## どこにすんでいるか
 

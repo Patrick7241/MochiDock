@@ -64,20 +64,21 @@ Standardmäßig wird alles auf Ihrem Rechner gemalt — ohne Netzwerk, und es is
 
 ## Mit deinen Coding-Agenten zusammenarbeiten (optional)
 
-MochiDock sagt dir, wenn Claude Code, Codex, Siada oder Hermes eine Aufgabe beendet oder auf deine Bestätigung wartet — und du kannst direkt beim Charakter antworten. Öffne das Menü → Einstellungen → Agent-Benachrichtigungen und klicke auf Verbinden, oder führe `mochi-notify setup` in `bin/` aus. Der Agent behält sein eigenes Fenster und seine Oberfläche.
+MochiDock sagt dir, wenn Claude Code, Codex, Qoder oder Hermes eine Aufgabe beendet oder auf deine Bestätigung wartet — und du kannst direkt beim Charakter antworten. Öffne das Menü → Einstellungen → Agent-Benachrichtigungen und klicke auf Verbinden, oder führe `mochi-notify setup` in `bin/` aus. Der Agent behält sein eigenes Fenster und seine Oberfläche.
 
 | Agent | Was der Charakter meldet | Antwort vom Charakter |
 | --- | --- | --- |
 | Claude Code | Beendete Runden und Berechtigungsabfragen | Ja — setzt dieselbe Sitzung fort |
 | Codex | Beendete Runden über `notify` | Nein — im Terminal weitermachen |
-| Siada | Beendete Runden und Fehler über Plugin-Hooks | Ja — setzt die letzte Sitzung fort |
+| Qoder | Beendete Runden und Berechtigungsabfragen über Desktop-Hooks | Nein — in Qoder weitermachen |
 | Hermes | Jede abgeschlossene Runde über einen Plugin-Hook | Ja — setzt diese Sitzung fort |
 
 Werden mehrere Agenten gleichzeitig fertig, werden die Meldungen gebündelt, in ruhigem Takt nacheinander gesprochen und auf der Pfote in der Menüleiste gezählt, bis du sie unter Agent-Aufgaben gelesen hast. Antworten laufen über die CLI des jeweiligen Agenten ohne dessen Oberfläche zu öffnen; Aufgaben mit interaktiver Berechtigungsabfrage erledigst du besser im Terminal.
 
 - Alles bleibt lokal: Meldungen landen in `~/Library/Application Support/MochiDock/Inbox/` (0700), werden einmal gelesen und gelöscht und verlassen deinen Mac nie.
-- Verbinden trägt MochiDocks Hook in die Konfiguration des Agenten ein (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.siada-cli/plugins`, `~/.hermes/plugins`). Die Dateien von Claude Code und Codex werden einmal als `*.bak-mochidock` gesichert; Trennen entfernt nur MochiDocks Einträge.
+- Verbinden trägt MochiDocks Hook in die Konfiguration des Agenten ein (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.qoder/settings.json`, `~/.hermes/plugins`). Die Dateien von Claude Code, Codex und Qoder werden einmal als `*.bak-mochidock` gesichert; Trennen entfernt nur MochiDocks Einträge.
 - Codex braucht einen Build, der `notify` liest; er meldet nur beendete Runden und nimmt noch keine Antworten vom Charakter an.
+- Qoder nutzt die Hooks der Qoder-Desktop-App und meldet nur; Antworten vom Charakter werden noch nicht unterstützt.
 
 ## Wo er wohnt
 

@@ -1,10 +1,10 @@
 #!/usr/bin/python3
 """MochiDock agent bridge: turns local AI agent hook events into pet notifications.
 
-    mochi-notify hook <claude|codex|siada|hermes>   called by agent hooks
+    mochi-notify hook <claude|codex|qoder|hermes>   called by agent hooks
     mochi-notify send <agent> <event> [message]     send any event by hand
-    mochi-notify setup [claude|codex|siada|hermes|all]
-    mochi-notify unsetup [claude|codex|siada|hermes|all]
+    mochi-notify setup [claude|codex|qoder|hermes|all]
+    mochi-notify unsetup [claude|codex|qoder|hermes|all]
     mochi-notify status [--json]
     mochi-notify test
 
@@ -24,9 +24,17 @@ from pathlib import Path
 APP = "MochiDock"
 MARK = "mochi-notify"
 EVENTS = ("done", "needs-input", "error", "info")
-AGENTS = ("claude", "codex", "siada", "hermes")
-NAMES = {"claude": "Claude Code", "codex": "Codex", "siada": "Siada", "hermes": "Hermes"}
-CAN_REPLY = {"claude": True, "codex": False, "siada": True, "hermes": True}
+AGENTS = ("claude", "codex", "qoder", "hermes")
+OPTIONAL_AGENTS = ("siada",)
+NAMES = {
+    "claude": "Claude Code",
+    "codex": "Codex",
+    "qoder": "Qoder",
+    "siada": "Siada",
+    "hermes": "Hermes",
+}
+CAN_REPLY = {"claude": True, "codex": False, "qoder": False, "siada": True, "hermes": True}
+BINARIES = {"claude": "claude", "codex": "codex", "qoder": "qoder", "siada": "siada-cli", "hermes": "hermes"}
 
 
 def home():
@@ -162,7 +170,7 @@ def normalize(agent, payload):
     name = payload.get("hook_event_name") or payload.get("type") or ""
     session = payload.get("session_id") or payload.get("thread-id") or ""
     cwd = payload.get("cwd") or ""
-    if agent == "claude":
+    if agent in ("claude", "qoder"):
         if name == "Stop":
             return ("done", claude_message(payload), session, cwd)
         if name == "Notification":
@@ -170,20 +178,62 @@ def normalize(agent, payload):
             if kind in ("permission_prompt", "elicitation_dialog"):
                 text = payload.get("message") or payload.get("title") or "需要你确认一下。"
                 return ("needs-input", text, session, cwd)
+        if agent == "qoder" and name == "StopFailure":
+            text = payload.get("error") or payload.get("error_details") or "这一轮运行出错了。"
+            return ("error", text if isinstance(text, str) else "这一轮运行出错了。", session, cwd)
         return None
     if agent == "codex":
         if name == "agent-turn-complete":
             return ("done", payload.get("last-assistant-message") or "", session, cwd)
         return None
     if agent == "siada":
+        hook = payload.get("hook_event_name") or payload.get("hookName") or ""
+        if not session:
+            session = payload.get("taskId") or ""
+            context = payload.get("sessionContext")
+            if not session and isinstance(context, dict):
+                session = context.get("rootSessionId") or ""
+            if not isinstance(session, str):
+                session = ""
+        if not cwd:
+            roots = payload.get("workspaceRoots")
+            if isinstance(roots, list):
+                for root in roots:
+                    if isinstance(root, str) and root.startswith("/"):
+                        cwd = root
+                        break
+            if not cwd and isinstance(payload.get("workspacePath"), str):
+                cwd = payload.get("workspacePath")
         try:
             cwd = cwd or os.getcwd()
         except OSError:
             cwd = ""
-        if name == "Stop":
-            return ("done", "", session, cwd)
-        if name == "OnError":
-            return ("error", "这一轮运行出错了。", session, cwd)
+        if hook == "TaskComplete":
+            message = ""
+            complete = payload.get("taskComplete")
+            if isinstance(complete, dict):
+                metadata = complete.get("taskMetadata")
+                if isinstance(metadata, dict) and isinstance(metadata.get("result"), str):
+                    message = metadata.get("result")
+            return ("done", message, session, cwd)
+        if hook in ("Stop", "agent_end"):
+            message = ""
+            if hook == "agent_end":
+                turn = payload.get("turn")
+                if isinstance(turn, dict) and isinstance(turn.get("outputText"), str):
+                    message = turn.get("outputText")
+            return ("done", message, session, cwd)
+        if hook in ("OnError", "agent_error"):
+            message = "这一轮运行出错了。"
+            if hook == "agent_error":
+                error = payload.get("error")
+                if (
+                    isinstance(error, dict)
+                    and isinstance(error.get("message"), str)
+                    and error.get("message").strip()
+                ):
+                    message = error.get("message")
+            return ("error", message, session, cwd)
         return None
     if agent == "hermes":
         if name == "post_llm_call":
@@ -219,7 +269,7 @@ def cmd_hook(agent, extra):
 # ---------------------------------------------------------------- setup / unsetup
 
 def update_hooks_json(path, command, install):
-    """Merge (or strip) our hook groups in ~/.claude/settings.json."""
+    """Merge (or strip) our hook groups in a Claude-style settings.json."""
     data = {}
     if path.exists():
         try:
@@ -292,13 +342,106 @@ def setup_claude(command, install):
     return "Claude Code 的 hooks" if install else "Claude Code 的 hooks 已移除"
 
 
+def setup_qoder(command, install):
+    path = home() / ".qoder" / "settings.json"
+    if not install and not path.exists():
+        return "Qoder 配置本来就没有接入"
+    update_hooks_json(path, command, install)
+    return "Qoder 的 hooks" if install else "Qoder 的 hooks 已移除"
+
+
+SIADA_HOOK_MARK = "# mochi-notify siada hook"
+SIADA_MANAGED_NAMES = (
+    "TaskComplete",
+    "TaskComplete.sh",
+    "TaskComplete.bash",
+    "TaskError",
+    "TaskError.sh",
+    "TaskError.bash",
+)
+
+
+def siada_hooks_dir():
+    return home() / "Documents" / "Siada" / "Hooks"
+
+
+def siada_managed_hooks(directory=None):
+    directory = directory or siada_hooks_dir()
+    found = []
+    try:
+        entries = sorted(directory.iterdir())
+    except OSError:
+        return found
+    for entry in entries:
+        if entry.name not in SIADA_MANAGED_NAMES:
+            continue
+        try:
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            with entry.open("r", encoding="utf-8", errors="ignore") as handle:
+                head = handle.read(2048)
+        except OSError:
+            continue
+        if SIADA_HOOK_MARK in head:
+            found.append(entry)
+    return found
+
+
+def siada_hook_configured(directory=None):
+    return any(
+        path.name in ("TaskComplete", "TaskComplete.sh", "TaskComplete.bash")
+        for path in siada_managed_hooks(directory)
+    )
+
+
+def install_siada_hooks(command):
+    directory = siada_hooks_dir()
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "TaskComplete"
+    managed = {path.name: path for path in siada_managed_hooks(directory)}
+    if (target.exists() or target.is_symlink()) and "TaskComplete" not in managed:
+        raise SystemExit("Siada Hooks 目录里已有自定义的 TaskComplete 脚本，未覆盖。")
+    content = "#!/bin/bash\n%s\n%s || exit $?\nprintf '{\"cancel\":false}\\n'\n" % (
+        SIADA_HOOK_MARK,
+        command,
+    )
+    atomic_write(target, content, 0o755)
+    os.chmod(str(target), 0o755)
+    for name, path in managed.items():
+        if name == "TaskComplete":
+            continue
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
+def uninstall_siada_hooks():
+    removed = 0
+    for path in siada_managed_hooks():
+        try:
+            path.unlink()
+            removed += 1
+        except OSError:
+            pass
+    return removed
+
+
 def setup_siada(command, install):
     root = home() / ".siada-cli" / "plugins" / MARK
     if not install:
-        if root.exists():
+        had_plugin = root.exists()
+        if had_plugin:
             shutil.rmtree(str(root))
+        removed_hooks = uninstall_siada_hooks()
+        if had_plugin and removed_hooks:
+            return "Siada 插件和 VS Code 插件 hooks 已移除"
+        if had_plugin:
             return "Siada 插件已移除"
+        if removed_hooks:
+            return "Siada VS Code 插件 hooks 已移除"
         return "Siada 插件本来就没有安装"
+    install_siada_hooks(command)
     manifest = root / ".claude-plugin" / "plugin.json"
     hooks = root / "hooks" / "hooks.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -331,7 +474,7 @@ def setup_siada(command, install):
         + "\n",
         encoding="utf-8",
     )
-    return "Siada 插件"
+    return "Siada 插件和 VS Code 插件 hooks"
 
 
 HERMES_PLUGIN = '''"""Reports each completed Hermes turn to MochiDock. Generated by mochi-notify setup."""
@@ -435,6 +578,7 @@ def setup_codex(command, install):
 SETUPS = {
     "claude": setup_claude,
     "codex": setup_codex,
+    "qoder": setup_qoder,
     "siada": setup_siada,
     "hermes": setup_hermes,
 }
@@ -460,19 +604,24 @@ def find_binary(name):
     return ""
 
 
+def settings_json_configured(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        hooks = data.get("hooks", {})
+        return any(
+            MARK in json.dumps(hooks.get(event, []), ensure_ascii=False)
+            for event in ("Stop", "Notification")
+        )
+    except Exception:
+        return False
+
+
 def configured(agent):
     base = home()
     if agent == "claude":
-        path = base / ".claude" / "settings.json"
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            hooks = data.get("hooks", {})
-            return any(
-                MARK in json.dumps(hooks.get(event, []), ensure_ascii=False)
-                for event in ("Stop", "Notification")
-            )
-        except Exception:
-            return False
+        return settings_json_configured(base / ".claude" / "settings.json")
+    if agent == "qoder":
+        return settings_json_configured(base / ".qoder" / "settings.json")
     if agent == "codex":
         try:
             text = (base / ".codex" / "config.toml").read_text(encoding="utf-8")
@@ -484,7 +633,10 @@ def configured(agent):
         except Exception:
             return False
     if agent == "siada":
-        return (base / ".siada-cli" / "plugins" / MARK / "hooks" / "hooks.json").is_file()
+        return (
+            (base / ".siada-cli" / "plugins" / MARK / "hooks" / "hooks.json").is_file()
+            or siada_hook_configured()
+        )
     if agent == "hermes":
         return (base / ".hermes" / "plugins" / MARK / "__init__.py").is_file()
     return False
@@ -492,26 +644,38 @@ def configured(agent):
 
 def detected(agent):
     base = home()
-    binary = {"claude": "claude", "codex": "codex", "siada": "siada-cli", "hermes": "hermes"}[agent]
     paths = {
         "claude": base / ".claude",
         "codex": base / ".codex",
+        "qoder": base / ".qoder",
         "siada": base / ".siada-cli",
         "hermes": base / ".hermes",
     }
-    return bool(find_binary(binary)) or paths[agent].exists()
+    if find_binary(BINARIES[agent]) or paths[agent].exists():
+        return True
+    if agent == "qoder" and Path("/Applications/Qoder.app").exists():
+        return True
+    if agent == "siada":
+        if (base / ".siada").exists() or (base / "Documents" / "Siada").exists():
+            return True
+        if any((base / ".vscode" / "extensions").glob("lispace-ai.siada-plugin-*")):
+            return True
+    return False
 
 
 def status_rows():
     rows = []
-    for agent in AGENTS:
-        binary = {"claude": "claude", "codex": "codex", "siada": "siada-cli", "hermes": "hermes"}[agent]
+    shown = list(AGENTS)
+    for agent in OPTIONAL_AGENTS:
+        if configured(agent):
+            shown.append(agent)
+    for agent in shown:
         rows.append(
             {
                 "id": agent,
                 "name": NAMES[agent],
                 "installed": detected(agent),
-                "binary": bool(find_binary(binary)),
+                "binary": bool(find_binary(BINARIES[agent])),
                 "configured": configured(agent),
                 "reply": CAN_REPLY[agent],
             }
@@ -525,12 +689,12 @@ def run_setup(command, install, args):
     if only == "all":
         names = [agent for agent in AGENTS if detected(agent)]
         if not names:
-            print("没有检测到 Claude Code、Codex、Siada 或 Hermes。")
+            print("没有检测到 Claude Code、Codex、Qoder 或 Hermes。")
             return 0
     elif only in SETUPS:
         names = [only]
     else:
-        print("未知的 agent：%s（可选 claude、codex、siada、hermes、all）" % only, file=sys.stderr)
+        print("未知的 agent：%s（可选 claude、codex、qoder、hermes、all）" % only, file=sys.stderr)
         return 2
     staged = install_script() if install else support_dir() / "bin" / MARK
     if install:

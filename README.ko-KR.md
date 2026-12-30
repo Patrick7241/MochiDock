@@ -64,20 +64,21 @@ Mac 화면 구석에 사는 작은 친구입니다. 자리를 떠나지 않고 �
 
 ## 코딩 Agent와 연결하기 (선택 사항)
 
-Claude Code, Codex, Siada, Hermes가 작업을 마치거나 확인을 기다리거나 오류가 나면 MochiDock이 알려 줍니다. 데스크톱 펫에서 바로 답장할 수도 있습니다. 메뉴 → 설정 → Agent 通知에서 「接入」를 누르거나 `bin/`에서 `mochi-notify setup`을 실행하세요. Agent의 창과 화면은 그대로 유지됩니다.
+Claude Code, Codex, Qoder, Hermes가 작업을 마치거나 확인을 기다리거나 오류가 나면 MochiDock이 알려 줍니다. 데스크톱 펫에서 바로 답장할 수도 있습니다. 메뉴 → 설정 → Agent 通知에서 「接入」를 누르거나 `bin/`에서 `mochi-notify setup`을 실행하세요. Agent의 창과 화면은 그대로 유지됩니다.
 
 | Agent | 펫이 알려 주는 것 | 펫에서 답장 |
 | --- | --- | --- |
 | Claude Code | 턴 완료, 권한 확인 대기 | 가능 — 같은 세션을 이어서 |
 | Codex | `notify`로 턴 완료 보고 | 불가 — 터미널에서 계속하세요 |
-| Siada | 플러그인 hooks로 완료와 오류 보고 | 가능 — 가장 최근 세션을 이어서 |
+| Qoder | 데스크톱 hooks로 턴 완료와 권한 확인 보고 | 불가 — Qoder에서 계속하세요 |
 | Hermes | 플러그인 hook으로 완료된 턴 보고 | 가능 — 그 세션을 이어서 |
 
 여러 Agent가 동시에 끝나면 알림을 하나로 묶어 차분한 간격으로 차례대로 말하고, 메뉴 막대의 발바닥에 읽지 않은 개수를 표시해 Agent 任务에서 확인할 때까지 남겨 둡니다. 답장은 각 Agent의 CLI를 화면 없이 이어서 실행하므로 Agent 화면은 건드리지 않습니다. 권한 확인이 필요한 작업은 터미널에서 마무리하는 편이 안전합니다.
 
 - 모든 것이 로컬: 알림은 `~/Library/Application Support/MochiDock/Inbox/`(0700)에 들어가고 한 번 읽으면 지워지며 어디에도 전송되지 않습니다.
-- 「接入」는 MochiDock의 hook을 각 Agent 설정(`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.siada-cli/plugins`, `~/.hermes/plugins`)에 추가합니다. Claude Code와 Codex 설정은 `*.bak-mochidock`으로 한 번 백업되며, 「取消接入」는 MochiDock 항목만 지웁니다.
+- 「接入」는 MochiDock의 hook을 각 Agent 설정(`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.qoder/settings.json`, `~/.hermes/plugins`)에 추가합니다. Claude Code, Codex, Qoder 설정은 `*.bak-mochidock`으로 한 번 백업되며, 「取消接入」는 MochiDock 항목만 지웁니다.
 - Codex는 `notify`를 지원하는 빌드가 필요하고, 알림만 되며 펫에서 답장은 아직 지원하지 않습니다.
+- Qoder는 Qoder 데스크톱 hooks로 알림만 하며, 펫에서 답장은 아직 지원하지 않습니다.
 
 ## 캐릭터가 사는 곳
 

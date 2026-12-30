@@ -437,7 +437,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   func setupAgent(_ obj: Object) {
     let agent = obj["agent"] as? String ?? ""
     let on = obj["on"] as? Bool == true
-    guard ["claude", "codex", "siada", "hermes", "all"].contains(agent),
+    guard ["claude", "codex", "qoder", "siada", "hermes", "all"].contains(agent),
       files.fileExists(atPath: notifyScript.path)
     else {
       notice("缺少 Agent 通知脚本，请重新运行 build.sh。")

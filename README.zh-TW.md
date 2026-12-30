@@ -64,20 +64,21 @@
 
 ## 和你的程式設計 Agent 搭個班（選配）
 
-Claude Code、Codex、Siada 或 Hermes 完成任務、出錯或等你確認時，MochiDock 會來告訴你——你也可以直接在桌寵這裡回覆。打開選單 → 設定 → Agent 通知，點「接入」；或者在 `bin/` 下執行 `mochi-notify setup`。Agent 原本的視窗和介面維持不變。
+Claude Code、Codex、Qoder 或 Hermes 完成任務、出錯或等你確認時，MochiDock 會來告訴你——你也可以直接在桌寵這裡回覆。打開選單 → 設定 → Agent 通知，點「接入」；或者在 `bin/` 下執行 `mochi-notify setup`。Agent 原本的視窗和介面維持不變。
 
 | Agent | 桌寵會提示什麼 | 能否從桌寵回覆 |
 | --- | --- | --- |
 | Claude Code | 每輪完成、等待權限確認 | 可以——接著同一個對話 |
 | Codex | 透過 `notify` 報告每輪完成 | 不行——請在終端機繼續 |
-| Siada | 透過外掛 hooks 報告完成和出錯 | 可以——接著最近的對話 |
+| Qoder | 透過桌面端 hooks 報告每輪完成和權限確認 | 不行——請在 Qoder 裡繼續 |
 | Hermes | 透過外掛 hook 報告每個完成的回合 | 可以——接著那個對話 |
 
 幾個 Agent 同時完成時，訊息會合併成一句，按不打擾的節奏逐條播報，選單列的腳印上會顯示未讀數量，直到你在「Agent 任務」裡看過。回覆透過各 Agent 自己的命令列無介面地延續對話，不會動到它的介面；需要互動確認權限的任務，還是回終端機處理比較穩妥。
 
 - 一切都在本機：通知落在 `~/Library/Application Support/MochiDock/Inbox/`（權限 0700），讀取一次就刪除，不會上傳。
-- 「接入」只把 MochiDock 的 hook 寫進各 Agent 自己的設定（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.siada-cli/plugins`、`~/.hermes/plugins`）。Claude Code 和 Codex 的設定會先備份一次為 `*.bak-mochidock`；「取消接入」只移除 MochiDock 寫入的內容。
+- 「接入」只把 MochiDock 的 hook 寫進各 Agent 自己的設定（`~/.claude/settings.json`、`~/.codex/config.toml`、`~/.qoder/settings.json`、`~/.hermes/plugins`）。Claude Code、Codex 和 Qoder 的設定會先備份一次為 `*.bak-mochidock`；「取消接入」只移除 MochiDock 寫入的內容。
 - Codex 需要支援 `notify` 設定的版本，而且只能通知，暫不支援在桌寵裡回覆。
+- Qoder 透過 Qoder 桌面端的外掛 hooks 通知，暫不支援在桌寵裡回覆。
 
 ## 牠住在哪裡
 

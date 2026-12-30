@@ -149,6 +149,7 @@ export function runNotifyChecks() {
     assert.equal(status.agents.find(a => a.id === 'claude').configured, true);
     assert.equal(status.agents.find(a => a.id === 'claude').reply, true);
     assert.equal(status.agents.find(a => a.id === 'codex').reply, false);
+    assert.equal(status.agents.some(a => a.id === 'siada'), false);
 
     const stagedCommand = settings.hooks.Stop[1].hooks[0].command;
     r = spawnSync('/bin/sh', ['-c', stagedCommand], {
@@ -164,6 +165,71 @@ export function runNotifyChecks() {
     settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
     assert.deepEqual(settings.hooks, original.hooks);
     assert.ok(existsSync(settingsPath + '.bak-mochidock'));
+
+    r = run(['hook', 'qoder'], {input: JSON.stringify({
+      hook_event_name: 'Stop', session_id: 'q-1', last_assistant_message: 'Qoder 完成', cwd: '/tmp/q'})});
+    e = one();
+    assert.equal(e.agent, 'qoder');
+    assert.equal(e.event, 'done');
+    assert.equal(e.message, 'Qoder 完成');
+    assert.equal(e.session, 'q-1');
+    assert.equal(e.cwd, '/tmp/q');
+
+    r = run(['hook', 'qoder'], {input: JSON.stringify({
+      hook_event_name: 'Notification', notification_type: 'permission_prompt',
+      message: 'Qoder needs your permission to use Bash', session_id: 'q-1'})});
+    e = one();
+    assert.equal(e.agent, 'qoder');
+    assert.equal(e.event, 'needs-input');
+    assert.ok(e.message.includes('permission'));
+
+    run(['hook', 'qoder'], {input: JSON.stringify({
+      hook_event_name: 'Notification', notification_type: 'idle_prompt', message: 'done', session_id: 'q-1'})});
+    assert.equal(drain().length, 0);
+
+    r = run(['hook', 'qoder'], {input: JSON.stringify({
+      hook_event_name: 'StopFailure', session_id: 'q-1', error: 'model unavailable'})});
+    e = one();
+    assert.equal(e.event, 'error');
+    assert.equal(e.message, 'model unavailable');
+
+    mkdirSync(join(tmp, '.qoder'), {recursive: true});
+    const qoderPath = join(tmp, '.qoder/settings.json');
+    const qoderOriginal = {enabledPlugins: {'qoder-context@qoderapp-bundler': true}, hooks: {
+      Stop: [{hooks: [{type: 'command', command: 'echo keep', timeout: 5}]}],
+    }};
+    writeFileSync(qoderPath, JSON.stringify(qoderOriginal, null, 2));
+    r = run(['setup', 'qoder']);
+    assert.equal(r.status, 0, r.stderr);
+    let qoderSettings = JSON.parse(readFileSync(qoderPath, 'utf8'));
+    assert.deepEqual(qoderSettings.enabledPlugins, qoderOriginal.enabledPlugins);
+    assert.equal(qoderSettings.hooks.Stop.length, 2);
+    assert.equal(qoderSettings.hooks.Stop[0].hooks[0].command, 'echo keep');
+    assert.ok(qoderSettings.hooks.Stop[1].hooks[0].command.includes(staged));
+    assert.ok(qoderSettings.hooks.Stop[1].hooks[0].command.endsWith('hook qoder'));
+    assert.equal(qoderSettings.hooks.Notification.length, 1);
+    assert.ok(existsSync(qoderPath + '.bak-mochidock'));
+    assert.deepEqual(JSON.parse(readFileSync(qoderPath + '.bak-mochidock', 'utf8')), qoderOriginal);
+    assert.equal(run(['setup', 'qoder']).status, 0);
+    qoderSettings = JSON.parse(readFileSync(qoderPath, 'utf8'));
+    assert.equal(qoderSettings.hooks.Stop.length, 2);
+    const qoderStatus = JSON.parse(run(['status', '--json']).stdout).agents.find(a => a.id === 'qoder');
+    assert.equal(qoderStatus.configured, true);
+    assert.equal(qoderStatus.reply, false);
+    r = spawnSync('/bin/sh', ['-c', qoderSettings.hooks.Stop[1].hooks[0].command], {
+      env, input: JSON.stringify({
+        hook_event_name: 'Stop', session_id: 'q-2', last_assistant_message: 'Qoder 交给桌宠的结论', cwd: '/tmp/q'}),
+      encoding: 'utf8'});
+    assert.equal(r.status, 0);
+    e = one();
+    assert.equal(e.agent, 'qoder');
+    assert.equal(e.event, 'done');
+    assert.equal(e.session, 'q-2');
+    assert.equal(e.message, 'Qoder 交给桌宠的结论');
+    assert.equal(e.cwd, '/tmp/q');
+    assert.equal(run(['unsetup', 'qoder']).status, 0);
+    qoderSettings = JSON.parse(readFileSync(qoderPath, 'utf8'));
+    assert.deepEqual(qoderSettings, qoderOriginal);
 
     mkdirSync(join(tmp, '.codex'), {recursive: true});
     const codexPath = join(tmp, '.codex/config.toml');
@@ -184,18 +250,80 @@ export function runNotifyChecks() {
     assert.ok(!codex.slice(0, codex.indexOf('[tui]')).includes('notify'));
     assert.ok(codex.includes('[tui]\nnotify = ["not-top"]\n'));
 
+    const siadaHookDir = join(tmp, 'Documents/Siada/Hooks');
+    mkdirSync(siadaHookDir, {recursive: true});
+    const userCompleteSh = join(siadaHookDir, 'TaskComplete.sh');
+    const userErrorSh = join(siadaHookDir, 'TaskError.sh');
+    const legacyCompleteBash = join(siadaHookDir, 'TaskComplete.bash');
+    const legacyErrorBash = join(siadaHookDir, 'TaskError.bash');
+    writeFileSync(userCompleteSh, '#!/bin/bash\necho user hook\n');
+    writeFileSync(userErrorSh, '#!/bin/bash\necho user error hook\n');
+    writeFileSync(legacyCompleteBash, '#!/bin/bash\n# mochi-notify siada hook\nexec /bin/true\n');
+    writeFileSync(legacyErrorBash, '#!/bin/bash\n# mochi-notify siada hook\nexec /bin/true\n');
+
     r = run(['setup', 'siada']);
     assert.equal(r.status, 0, r.stderr);
     const plugin = join(tmp, '.siada-cli/plugins/mochi-notify');
     const manifest = JSON.parse(readFileSync(join(plugin, '.claude-plugin/plugin.json'), 'utf8'));
     assert.equal(manifest.name, 'mochi-notify');
     assert.equal(manifest.hooks, 'hooks/hooks.json');
-    const siadaHooks = JSON.parse(readFileSync(join(plugin, 'hooks/hooks.json'), 'utf8'));
-    assert.ok(siadaHooks.hooks.Stop[0].hooks[0].command.endsWith('hook siada'));
-    assert.ok(siadaHooks.hooks.OnError[0].hooks[0].command.endsWith('hook siada'));
+    const siadaCliHooks = JSON.parse(readFileSync(join(plugin, 'hooks/hooks.json'), 'utf8'));
+    assert.ok(siadaCliHooks.hooks.Stop[0].hooks[0].command.endsWith('hook siada'));
+    assert.ok(siadaCliHooks.hooks.OnError[0].hooks[0].command.endsWith('hook siada'));
+    const completeHook = join(siadaHookDir, 'TaskComplete');
+    assert.ok(readFileSync(completeHook, 'utf8').includes(staged));
+    assert.ok(readFileSync(completeHook, 'utf8').includes('hook siada'));
+    assert.equal(statSync(completeHook).mode & 0o777, 0o755);
+    assert.ok(!existsSync(legacyCompleteBash));
+    assert.ok(!existsSync(legacyErrorBash));
+    assert.ok(!existsSync(join(siadaHookDir, 'TaskError')));
+    assert.equal(readFileSync(userCompleteSh, 'utf8'), '#!/bin/bash\necho user hook\n');
+    assert.equal(readFileSync(userErrorSh, 'utf8'), '#!/bin/bash\necho user error hook\n');
     assert.equal(JSON.parse(run(['status', '--json']).stdout).agents.find(a => a.id === 'siada').configured, true);
+    assert.equal(run(['setup', 'siada']).status, 0);
+    r = spawnSync(completeHook, [], {
+      env,
+      input: JSON.stringify({
+        clineVersion: '0.4.11', hookName: 'TaskComplete', timestamp: '1760000000000',
+        workspaceRoots: ['/tmp/siada-ws'], userId: 'u', taskId: 'siada-task-1',
+        taskComplete: {taskMetadata: {taskId: 'siada-task-1', ulid: '', initialTask: '', result: 'Siada VS Code 任务完成了'}},
+        model: {provider: 'unknown', slug: 'unknown'},
+      }),
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), '{"cancel":false}');
+    e = one();
+    assert.equal(e.agent, 'siada');
+    assert.equal(e.event, 'done');
+    assert.equal(e.message, 'Siada VS Code 任务完成了');
+    assert.equal(e.session, 'siada-task-1');
+    assert.equal(e.cwd, '/tmp/siada-ws');
+    r = spawnSync(completeHook, [], {
+      env,
+      input: JSON.stringify({
+        hookName: 'TaskCancel', taskId: 'siada-task-2', workspaceRoots: ['/tmp/siada-ws'],
+        taskCancel: {taskMetadata: {taskId: 'siada-task-2', ulid: '', initialTask: '', completionStatus: 'cancelled'}},
+      }),
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(drain().length, 0);
     assert.equal(run(['unsetup', 'siada']).status, 0);
     assert.ok(!existsSync(plugin));
+    assert.ok(!existsSync(completeHook));
+    assert.equal(readFileSync(userCompleteSh, 'utf8'), '#!/bin/bash\necho user hook\n');
+    assert.equal(readFileSync(userErrorSh, 'utf8'), '#!/bin/bash\necho user error hook\n');
+    assert.equal(JSON.parse(run(['status', '--json']).stdout).agents.some(a => a.id === 'siada'), false);
+
+    writeFileSync(completeHook, '#!/bin/bash\necho custom\n', {mode: 0o755});
+    r = run(['setup', 'siada']);
+    assert.equal(r.status, 1);
+    assert.ok(r.stderr.includes('未覆盖'));
+    assert.equal(readFileSync(completeHook, 'utf8'), '#!/bin/bash\necho custom\n');
+    assert.ok(!existsSync(plugin));
+    rmSync(completeHook);
+    assert.equal(JSON.parse(run(['status', '--json']).stdout).agents.some(a => a.id === 'siada'), false);
 
     r = run(['setup', 'hermes']);
     assert.equal(r.status, 0, r.stderr);
@@ -229,7 +357,7 @@ hooks["post_llm_call"](session_id="h-5", user_message="x", assistant_response="H
     r = run(['unsetup', 'claude']);
     assert.equal(r.status, 0);
     assert.equal(run(['status', '--json']).status, 0);
-    console.log('mochi-notify: inbox permissions, hooks, setup and unsetup for Claude Code, Codex, Siada and Hermes OK');
+    console.log('mochi-notify: inbox permissions, hooks, setup and unsetup OK');
   } finally {
     rmSync(tmp, {recursive: true, force: true});
   }
