@@ -108,10 +108,9 @@ function agentColor(a){
 const agentTaskLimit=50;
 const agentTasks=()=>state.agents?.tasks||[];
 const agentUnseen=()=>agentTasks().filter(t=>!t.seen).length;
-const agentBadge=()=>post('badge',{count:native?agentUnseen():0});
 const agentEventLabel=e=>['done','error','needs-input','info'].includes(e)?tr('agent.event.'+e):e;
 const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
-function agentSeen(){const list=agentTasks();if(!list.some(t=>!t.seen))return;const ids=new Set(list.filter(t=>!t.seen).map(t=>t.id));list.forEach(t=>t.seen=true);agentQueue=agentQueue.filter(id=>!ids.has(id));save();agentBadge()}
+function agentSeen(){const list=agentTasks();if(!list.some(t=>!t.seen))return;const ids=new Set(list.filter(t=>!t.seen).map(t=>t.id));list.forEach(t=>t.seen=true);agentQueue=agentQueue.filter(id=>!ids.has(id));save()}
 function onAgentEvents(events){
  state.agents??={tasks:[]};
  const list=state.agents.tasks,now=Date.now();
@@ -124,7 +123,7 @@ function onAgentEvents(events){
   if(task.event!=='info'&&!task.seen)agentQueue.push(task.id);
  }
  state.agents.tasks=list.slice(0,agentTaskLimit);
- save();agentBadge();
+ save();
  if(page==='tasks')render();
  if(agentQueue.length)scheduleAgentSpeech(900);
 }
@@ -177,7 +176,7 @@ function openReply(id){
  pop(`<h2>${esc(tr('agent.replyTitle',{name:agentName(t.agent)}))}</h2><p class="small">${esc(clip(t.message,90)||t.title||tr('agent.replyContinue'))}</p><textarea id="replyText" rows="3" maxlength="2000" placeholder="${esc(tr('agent.replyPlaceholder'))}"></textarea>`,()=>{
   const el=$('#replyText'),text=el.value.trim();if(!text){toast(tr('agent.emptyReply'));return}
   if(agentBusy)return;
-  agentBusy=t.id;t.thread??=[];t.thread.push({role:'user',text});t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();agentBadge();
+  agentBusy=t.id;t.thread??=[];t.thread.push({role:'user',text});t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();
   if(page==='tasks')render();
   post('agentReply',{id:t.id,agent:t.agent,session:t.session,cwd:t.cwd,text});
   toast(tr('agent.waitingReply',{name:agentName(t.agent)}));
@@ -189,7 +188,7 @@ function agentReplied(d){
  if(t){
   t.thread??=[];
   t.thread.push(d.ok?{role:'agent',text:String(d.text||'')}:{role:'error',text:String(d.text||'')});
-  t.thread=t.thread.slice(-12);t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();agentBadge();
+  t.thread=t.thread.slice(-12);t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();
  }
  if(page==='tasks')render();
  if(d.ok){
@@ -345,7 +344,7 @@ document.addEventListener('click',e=>{
  case 'test':if(waiting)toast(tr('confirm.stopFirst'));else post('test');break;
  case 'clear':case 'reset':pop(`<h2>${esc(tr(a==='reset'?'confirm.clearTitleReset':'confirm.clearTitleChat'))}</h2><p>${esc(tr('confirm.clearNote'))}</p>`,()=>{stopChat();if(a==='reset'){post('stopArt');p=state.lives[pet.id]=newLife()}else p.history=[];draft='';shot='';post('unshot');save();render()},tr('confirm.clear'));break;
  case 'agentSeen':agentSeen();render();break;
- case 'read':{const t=agentTasks().find(x=>x.id===id);if(t&&!t.seen){t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();agentBadge();render()}break}
+ case 'read':{const t=agentTasks().find(x=>x.id===id);if(t&&!t.seen){t.seen=true;agentQueue=agentQueue.filter(x=>x!==t.id);save();render()}break}
  case 'reply':openReply(id);break;
  case 'agentSetup':{const a=(cfg.agents||[]).find(x=>x.id===id);if(!a||agentSetupBusy)break;agentSetupBusy=id;post('agentSetup',{agent:id,on:!a.configured});render();break}
  case 'agentTest':post('agentTest');toast(tr('toast.testSent'));break;

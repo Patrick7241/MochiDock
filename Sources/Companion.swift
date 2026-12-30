@@ -359,12 +359,6 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   func notice(_ text: String) {
     if desktop.paused { emit("notice", ["text": text]) } else { desktop.say(text) }
   }
-  func setBadge(_ count: Int) {
-    let n = max(0, min(99, count))
-    item.length = n > 0 ? NSStatusItem.variableLength : NSStatusItem.squareLength
-    item.button?.title = n > 0 ? " \(n)" : ""
-    item.button?.font = .monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
-  }
   func runTool(
     _ path: String, _ args: [String], cwd: URL? = nil, timeout: Double,
     completion: @escaping (Int32?, String, String, Bool) -> Void
@@ -1038,8 +1032,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         })()
         """
       ) { result, error in
-        guard result as? Bool == true, self.item.button?.title == " 1" else {
-          print("agent inbox failed", error?.localizedDescription ?? self.item.button?.title ?? "")
+        guard result as? Bool == true else {
+          print("agent inbox failed", error?.localizedDescription ?? "")
           exit(2)
         }
         self.web.evaluateJavaScript(
@@ -1061,10 +1055,6 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
             exit(2)
           }
           DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            guard self.item.button?.title ?? "" == "" else {
-              print("badge reset failed")
-              exit(2)
-            }
             self.open("menu")
             print(
               "OK: facing, control-click, menu, input, bubble, switch, memory, game, settings, feed, quiet, hide, agent inbox; requesting quit"
@@ -1205,7 +1195,6 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         desktop.avatar.gear =
           ["umbrella.fill", "scarf.fill", "sunglasses.fill"].contains(text) ? text : ""
       case "weather": weather(obj)
-      case "badge": setBadge(obj["count"] as? Int ?? 0)
       case "agentScan": loadAgents()
       case "agentSetup": setupAgent(obj)
       case "agentTest": testAgent()
