@@ -1153,7 +1153,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         emit("shot")
       case "act":
         if !desktop.avatar.moved { desktop.act(text, duration: obj["seconds"] as? Double ?? 5) }
-      case "bubble": desktop.say(text)
+      case "bubble": desktop.say(text, marks: obj["marks"] as? [Object] ?? [])
       case "minimize": dismiss()
       case "hidePet": hidePet()
       case "quitPet": NSApp.terminate(nil)

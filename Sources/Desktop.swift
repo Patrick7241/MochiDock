@@ -207,14 +207,33 @@ final class Desktop {
     window.setFrameOrigin(
       NSPoint(x: max(box.minX, min(box.maxX - w, x)), y: max(box.minY, min(box.maxY - h, y))))
   }
-  func say(_ text: String, streaming: Bool = false) {
+  private func speechColor(_ value: Any?) -> NSColor? {
+    guard let hex = value as? String, hex.count == 7, hex.hasPrefix("#"),
+      let raw = UInt32(hex.dropFirst(), radix: 16)
+    else { return nil }
+    return NSColor(
+      calibratedRed: CGFloat((raw >> 16) & 0xff) / 255, green: CGFloat((raw >> 8) & 0xff) / 255,
+      blue: CGFloat(raw & 0xff) / 255, alpha: 1)
+  }
+  func say(_ text: String, streaming: Bool = false, marks: [Object] = []) {
     guard !paused, !text.isEmpty, panel.isVisible else { return }
     let width = CGFloat(min(308, max(104, text.count * 16 + 36)))
     let offset = scroll.contentView.bounds.minY
     let continuing = speech.isVisible && bubbleUntil == .infinity && text.hasPrefix(caption.string)
-    caption.string = text
-    caption.textColor = NSColor(calibratedWhite: 0.16, alpha: 1)
-    caption.font = .systemFont(ofSize: 14, weight: .medium)
+    let baseFont = NSFont.systemFont(ofSize: 14, weight: .medium)
+    let baseColor = NSColor(calibratedWhite: 0.16, alpha: 1)
+    let styled = NSMutableAttributedString(
+      string: text, attributes: [.font: baseFont, .foregroundColor: baseColor])
+    for mark in marks {
+      guard let at = mark["at"] as? Int, let length = mark["length"] as? Int, length > 0,
+        at >= 0, at + length <= styled.length, let color = speechColor(mark["color"])
+      else { continue }
+      let range = NSRange(location: at, length: length)
+      styled.addAttributes(
+        [.font: NSFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: color],
+        range: range)
+    }
+    caption.textStorage?.setAttributedString(styled)
     let inner = width - 30
     caption.setFrameSize(NSSize(width: inner, height: 20))
     caption.textContainer?.containerSize = NSSize(

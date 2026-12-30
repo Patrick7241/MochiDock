@@ -65,9 +65,9 @@ function menuView(){
 }
 function statusView(){return head('此刻的我',button('留影','photo','camera'))+meters()+`<div class="cluster">${button(p.sleeping?'叫醒':'睡觉','sleep','sleep')+button('跳舞','dance','music')+button('读书','read','notes')+button('画画','draw')}</div>`}
 function meters(){return Object.entries(stats).map(([k,v])=>`<div class="meter">${v}<div><i style="width:${Math.round(p[k])}%"></i></div><b>${Math.round(p[k])}</b></div>`).join('')}
-function bubble(line){if(native)post('bubble',{text:line});else toast(line)}
-function act(key,line='',seconds=5){
- clearTimeout(poseTimer);pose=key;post('act',{text:key,seconds});if(line)bubble(line);
+function bubble(line,marks){if(native)post('bubble',{text:line,...(marks?.length?{marks}:{})});else toast(line)}
+function act(key,line='',seconds=5,marks){
+ clearTimeout(poseTimer);pose=key;post('act',{text:key,seconds});if(line)bubble(line,marks);
  poseTimer=setTimeout(()=>{pose=p.sleeping?'sleep':'idle'},seconds*1000)
 }
 function doAction(action,line){dismiss();interact(p,action);record(p,line);act(action,line,action==='sleep'?120:6);save()}
@@ -81,7 +81,15 @@ function memory(){return head('我们的记忆',button('添加记忆','add','add
 function edit(i){pop(`<h2>记住这件事</h2><textarea id="memo" maxlength="240" rows="4">${esc(typeof p.memory[i]==='string'?p.memory[i]:'')}</textarea>`,()=>{let value=$('#memo').value.trim();if(!value)return;if(i>=0)p.memory[i]=value;else remember(p,value);save();render()},'保存');$('#memo').focus()}
 function rosterView(){return head('换角色',native?button('导出示例','example')+button('导入','import','add','solid'):'<small>浏览器试用 · 导入请使用 Mac 版</small>')+`<div class="petgrid">${pets.map(q=>`<article class="card petcard ${pet.id===q.id?'chosen':''}"><img src="${img('idle',q)}" alt="${esc(q.name)}"><h3>${esc(q.name)}</h3><p class="small">${esc(q.personality)}</p>${pet.id===q.id?'<span class="pill">正在陪你</span>':button('换成它','choose:'+q.id)}${!['star','cat',pet.id].includes(q.id)?button('移除','remove:'+q.id,'','ghost red'):''}</article>`).join('')}</div><div class="card"><h3>制作自己的伙伴</h3><p class="intro">在文件夹里放入 pet.json 和透明的 idle.png 就可以导入。走路、睡觉、说话等姿势可选，连续帧请按 walk.png、walk-2.png 顺序命名。</p></div>`}
 const agentNames={claude:'Claude Code',codex:'Codex',qoder:'Qoder',siada:'Siada',hermes:'Hermes',test:'测试通知',mochi:'MochiDock'};
+const agentColors={claude:'#b45309',codex:'#0f766e',qoder:'#2563eb',siada:'#be185d',hermes:'#7c3aed',test:'#6b625c',mochi:'#8a5a2b'};
+const agentPalette=['#b45309','#0f766e','#2563eb','#7c3aed','#be185d','#4d7c0f','#0e7490','#a16207'];
 const agentName=a=>agentNames[a]||a;
+function agentColor(a){
+ if(agentColors[a])return agentColors[a];
+ let h=0;for(const c of String(a||''))h=(h*31+c.codePointAt(0))>>>0;
+ return agentPalette[h%agentPalette.length];
+}
+const agentTaskLimit=50;
 const agentTasks=()=>state.agents?.tasks||[];
 const agentUnseen=()=>agentTasks().filter(t=>!t.seen).length;
 const agentBadge=()=>post('badge',{count:native?agentUnseen():0});
@@ -99,7 +107,7 @@ function onAgentEvents(events){
   list.unshift(task);
   if(task.event!=='info'&&!task.seen)agentQueue.push(task.id);
  }
- state.agents.tasks=list.slice(0,40);
+ state.agents.tasks=list.slice(0,agentTaskLimit);
  save();agentBadge();
  if(page==='tasks')render();
  if(agentQueue.length)scheduleAgentSpeech(900);
@@ -115,23 +123,29 @@ function flushAgentSpeech(){
  if(page||waiting||gameId){agentTimer=setTimeout(flushAgentSpeech,2500);return}
  const pending=agentQueue.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
  agentQueue=[];
- const urgent=pending.find(t=>t.event==='needs-input'),errors=pending.filter(t=>t.event==='error'),dones=pending.filter(t=>t.event==='done');
- let line;
+ const urgent=pending.find(t=>t.event==='needs-input'),errors=pending.filter(t=>t.event==='error');
+ let line='',marks=[];
+ const addAgent=agent=>{const name=agentName(agent);marks.push({at:line.length,length:name.length,color:agentColor(agent)});line+=name};
  if(urgent){
   const msg=clip(urgent.message,30);
-  line=`${agentName(urgent.agent)} 在等你${msg?'：'+msg:'，需要确认一下。'}`;
+  addAgent(urgent.agent);line+=` 在等你${msg?'：'+msg:'，需要确认一下。'}`;
  }else if(pending.length===1){
   const t=pending[0],msg=clip(t.message,34);
   if(t.agent==='test')line=msg||'测试通知收到啦。';
-  else if(t.event==='error')line=`${agentName(t.agent)} 出错了${msg?'：'+msg:'，请看看终端。'}`;
-  else line=`${agentName(t.agent)} 完成啦${msg?'：'+msg:''}`;
+  else if(t.event==='error'){addAgent(t.agent);line+=` 出错了${msg?'：'+msg:'，请看看终端。'}`}
+  else{addAgent(t.agent);line+=` 完成啦${msg?'：'+msg:''}`}
  }else{
-  const counts={};for(const t of pending){const n=agentName(t.agent);counts[n]=(counts[n]||0)+1}
-  const parts=Object.entries(counts).map(([n,c])=>c>1?`${n} ×${c}`:n);
-  line=errors.length?`${pending.length} 个 Agent 任务有结果了，其中 ${errors.length} 个出错。`:`${pending.length} 个 Agent 任务完成了：${parts.slice(0,3).join('、')}${parts.length>3?' 等':''}。`;
+  const counts=new Map();for(const t of pending)counts.set(t.agent,(counts.get(t.agent)||0)+1);
+  if(errors.length)line=`${pending.length} 个 Agent 任务有结果了，其中 ${errors.length} 个出错。`;
+  else{
+   line=`${pending.length} 个 Agent 任务完成了：`;
+   [...counts.entries()].slice(0,3).forEach(([agent,c],i)=>{if(i)line+='、';addAgent(agent);if(c>1)line+=` ×${c}`});
+   if(counts.size>3)line+=' 等';
+   line+='。';
+  }
  }
  const seconds=Math.max(8,Math.min(14,5+line.length/6));
- interact(p,'talk');record(p,clip(line,90));act('talk',line,seconds);save();
+ interact(p,'talk');record(p,clip(line,90));act('talk',line,seconds,marks);save();
  agentNext=Date.now()+Math.min(16000,Math.max(9000,line.length*260));
  if(agentQueue.length)scheduleAgentSpeech(agentNext-Date.now());
 }
@@ -159,7 +173,7 @@ function agentReplied(d){
  }
  if(page==='tasks')render();
  if(d.ok){
-  if(!page&&!petHidden){const text=`${agentName(d.agent)} 回了：${clip(d.text,60)}`;interact(p,'talk');act('talk',text,Math.max(8,Math.min(14,5+String(d.text||'').length/6)));save()}
+  if(!page&&!petHidden){const name=agentName(d.agent),text=`${name} 回了：${clip(d.text,60)}`;interact(p,'talk');act('talk',text,Math.max(8,Math.min(14,5+String(d.text||'').length/6)),[{at:0,length:name.length,color:agentColor(d.agent)}]);save()}
  }else toast(String(d.text||'回复失败。'));
 }
 function tasksView(){
@@ -169,11 +183,11 @@ function tasksView(){
   const canReply=['claude','siada','hermes'].includes(t.agent)&&(t.session||t.agent==='siada'),thread=t.thread||[];
   const dir=t.cwd?t.cwd.split('/').filter(Boolean).slice(-2).join('/'):'';
   return `<article class="card task ${esc(t.event)}">
-   <div class="cluster"><span class="pill">${esc(agentName(t.agent))}</span><span class="pill ${esc(t.event)}">${esc(agentEvents[t.event]||t.event)}</span><small>${stamp(t.at)}</small></div>
+   <div class="cluster"><span class="pill" style="color:${agentColor(t.agent)}">${esc(agentName(t.agent))}</span><span class="pill ${esc(t.event)}">${esc(agentEvents[t.event]||t.event)}</span><small>${stamp(t.at)}</small></div>
    ${t.title?`<h3>${esc(t.title)}</h3>`:''}
    ${t.message?`<p>${esc(t.message)}</p>`:''}
    ${dir?`<p class="small">${esc(dir)}</p>`:''}
-   ${thread.length?`<div class="thread">${thread.map(m=>`<p class="small ${m.role==='user'?'me':m.role==='error'?'bad':''}"><b>${m.role==='user'?'我':agentName(t.agent)}</b> ${esc(m.text)}</p>`).join('')}</div>`:''}
+   ${thread.length?`<div class="thread">${thread.map(m=>`<p class="small ${m.role==='user'?'me':m.role==='error'?'bad':''}"><b${m.role==='agent'?` style="color:${agentColor(t.agent)}"`:''}>${m.role==='user'?'我':agentName(t.agent)}</b> ${esc(m.text)}</p>`).join('')}</div>`:''}
    <div class="cluster taskbar">${canReply?button(agentBusy===t.id?'等待回应…':'回复','reply:'+t.id,'chat'):''}${t.seen?'':button('知道了','read:'+t.id,'','ghost')}</div>
   </article>`}).join('');
  return head('Agent 任务',button('全部已读','agentSeen'))+`<p class="intro">Claude Code、Codex、Qoder、Hermes 等 Agent 有进展时会在这里和桌面上提醒你。在这里回复会接着原会话，原有终端界面保持不变。</p>`+(list.length?cards:`<div class="empty"><img src="${img('read')}" alt="">还没有 Agent 消息。到「设置 → Agent 通知」一键接入，或在终端运行 mochi-notify setup。</div>`);
